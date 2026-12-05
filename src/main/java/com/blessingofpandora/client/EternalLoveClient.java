@@ -1,5 +1,6 @@
 package com.blessingofpandora.client;
 
+import com.blessingofpandora.LoveOrbRegistration;
 import com.blessingofpandora.BlessingOfPandora;
 import com.blessingofpandora.compat.love.EternalLoveCombat;
 import com.blessingofpandora.network.EternalLoveStateS2CPacket;
@@ -35,6 +36,7 @@ public final class EternalLoveClient
     }
     public static void receive(EternalLoveStateS2CPacket packet)
     {
+        if (!LoveOrbRegistration.isAvailable()) return;
         Tracked previous = ACTIVE.get(packet.entityUuid());
         if (packet.active()) ACTIVE.put(packet.entityUuid(), new Tracked(packet.entityId()));
         else if (previous != null && previous.id == packet.entityId()) ACTIVE.remove(packet.entityUuid());
@@ -53,7 +55,7 @@ public final class EternalLoveClient
     }
     @SubscribeEvent public static void joined(EntityJoinLevelEvent event)
     {
-        if (event.getLevel().isClientSide() && event.getEntity() instanceof LivingEntity living)
+        if (LoveOrbRegistration.isAvailable() && event.getLevel().isClientSide() && event.getEntity() instanceof LivingEntity living)
         {
             Tracked tracked = ACTIVE.get(living.getUUID());
             if (tracked != null && tracked.id == living.getId())
@@ -65,7 +67,7 @@ public final class EternalLoveClient
     }
     @SubscribeEvent public static void left(EntityLeaveLevelEvent event)
     {
-        if (event.getLevel().isClientSide() && event.getEntity() instanceof LivingEntity living)
+        if (LoveOrbRegistration.isAvailable() && event.getLevel().isClientSide() && event.getEntity() instanceof LivingEntity living)
         {
             Tracked tracked = ACTIVE.get(living.getUUID());
             if (tracked != null && tracked.entity.get() == living) ACTIVE.remove(living.getUUID());

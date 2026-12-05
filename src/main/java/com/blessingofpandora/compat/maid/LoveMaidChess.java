@@ -1,5 +1,6 @@
 package com.blessingofpandora.compat.maid;
 
+import com.blessingofpandora.LoveOrbRegistration;
 import com.blessingofpandora.compat.love.LoveProgressEvents;
 import com.github.tartaricacid.touhoulittlemaid.api.block.IBoardGameEntityBlock;
 import com.github.tartaricacid.touhoulittlemaid.api.game.gomoku.Point;
@@ -30,6 +31,7 @@ public final class LoveMaidChess
      */
     public static void onFavorability(EntityMaid maid, Type type)
     {
+        if (!LoveOrbRegistration.isAvailable()) return;
         if (type != Type.GOMOKU_WIN && type != Type.CCHESS_WIN && type != Type.WCHESS_WIN) return;
         if (!(maid.level() instanceof ServerLevel) || !maid.isAlive()
                 || !(maid.getOwner() instanceof ServerPlayer player)
@@ -47,7 +49,7 @@ public final class LoveMaidChess
 
     public static void onNewRound(BlockEntity board)
     {
-        if (board.getLevel() != null && board.getLevel().isClientSide) return;
+        if (!LoveOrbRegistration.isAvailable() || board.getLevel() != null && board.getLevel().isClientSide) return;
         board.getPersistentData().remove(CREDITED);
         board.setChanged();
     }

@@ -1,4 +1,7 @@
 {
+  "blessingofpandora.hud.speed_limit.on": "Strength · Speed cap: On",
+  "blessingofpandora.hud.speed_limit.off": "Strength · Speed cap: Off",
+  "blessingofpandora.hud.speed_limit.hint": "Cap your movement speed at 150% of a player's normal walking speed, including sprinting, Swiftness and the fourth blessing.",
   "tooltip.blessingofpandora.love.summary": "Wear in a Pandora charm slot to share supported charm effects with your maids.",
   "tooltip.blessingofpandora.love.eternal_summary": "Retains charm sharing and grants seven eternal powers to you and your bound maid.",
   "tooltip.blessingofpandora.love.rules": "After first wearing Love, jealousy and betrayal rules remain active.",
@@ -192,8 +195,8 @@
   "jei.blessingofpandora.reversal_spirit.result": "· Transform into the Ideal Third Blessing: Spirit",
   "jei.blessingofpandora.reversal_strength.title": "Ideal Fourth Blessing: Strength · Reversal Method",
   "jei.blessingofpandora.reversal_strength.step_1": "· Wear the Fourth Reality Curse: Weakness with automatic reversal enabled",
-  "jei.blessingofpandora.reversal_strength.step_2": "· You or your servants kill %1$s with %2$s or more max health and %3$s",
-  "jei.blessingofpandora.reversal_strength.step_2.any": "· You or your servants kill a mob with %1$s or more max health and %2$s",
+  "jei.blessingofpandora.reversal_strength.step_2": "· You or your servants kill %1$s with at least %2$s max health. The target must already have %3$s when the killing blow lands",
+  "jei.blessingofpandora.reversal_strength.step_2.any": "· You or your servants kill a mob with at least %1$s max health. The target must already have %2$s when the killing blow lands",
   "jei.blessingofpandora.reversal_strength.result": "· Transform into the Ideal Fourth Blessing: Strength",
   "jei.blessingofpandora.reversal_fearlessness.title": "Ideal Fifth Blessing: Fearlessness · Reversal Method",
   "jei.blessingofpandora.reversal_fearlessness.step_1": "· Wear the Fifth Reality Curse: Fear with automatic reversal enabled",

@@ -77,6 +77,7 @@ public class BlessingOfPandoraEvents
     @SubscribeEvent
     public static void onClone(PlayerEvent.Clone event)
     {
+        MovementSpeedLimit.setEnabled(event.getEntity(), MovementSpeedLimit.isEnabled(event.getOriginal()));
         FALL_STARTS.remove(event.getOriginal().getUUID());
         FALL_STARTS.remove(event.getEntity().getUUID());
     }

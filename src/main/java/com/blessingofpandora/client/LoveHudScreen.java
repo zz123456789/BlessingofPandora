@@ -47,6 +47,7 @@ public class LoveHudScreen extends Screen
     private ItemStack icon = ItemStack.EMPTY;
     private LoveHudLayout.Rect powersTab, conditionsTab, statusBar;
     private FormattedCharSequence footer, powersLabel, conditionsLabel;
+    private MovementSpeedLimitButton speedLimit;
 
     private record Line(FormattedCharSequence text, int x, int y, int width, int color) {}
     private record Card(List<Line> lines, int height, boolean fullWidth, double progress, int accent) {}
@@ -76,6 +77,7 @@ public class LoveHudScreen extends Screen
     protected UUID viewerId() { return viewer.get(); }
     @Override protected void init()
     {
+        speedLimit = addRenderableWidget(new MovementSpeedLimitButton());
         dirty = true;
         if (!requested) { requested = true; LoveProgressClient.requestFresh(); }
     }
@@ -146,7 +148,10 @@ public class LoveHudScreen extends Screen
         conditionsTab = new LoveHudLayout.Rect(header.x() + tabWidth + 6, tabY, header.width() - tabWidth - 6, 18);
         powersLabel = language.getVisualOrder(font.substrByWidth(tr("tab.powers"), Math.max(1, tabWidth - 8)));
         conditionsLabel = language.getVisualOrder(font.substrByWidth(tr("tab.conditions"), Math.max(1, tabWidth - 8)));
-        footer = language.getVisualOrder(font.substrByWidth(tr("footer"), geometry.footer().width()));
+        var footerArea = geometry.footer();
+        speedLimit.place(font, footerArea.right(), footerArea.y() - 4, footerArea.width());
+        footer = language.getVisualOrder(font.substrByWidth(tr("footer"),
+                Math.max(0, speedLimit.getX() - footerArea.x() - 5)));
 
         ArrayList<Card> prepared = new ArrayList<>();
         String intro = (evolved ? tr("intro.eternal") : tr("intro.love")).getString();
@@ -275,6 +280,7 @@ public class LoveHudScreen extends Screen
             graphics.fill(track.x(), top, track.right(), top + thumb, ROSE);
         }
         graphics.drawString(font, footer, geometry.footer().x(), geometry.footer().y(), MUTED, false);
+        super.render(graphics, mouseX, mouseY, partialTick);
     }
 
     private static void frame(GuiGraphics graphics, LoveHudLayout.Rect rect, int fill, int border)

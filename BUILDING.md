@@ -1,6 +1,6 @@
-# 构建 Blessing of Pandora 1.7.3fix
+# 构建 Blessing of Pandora 1.7.7
 
-本源码面向 Minecraft 1.20.1 / Forge 47.4.10。请安装 **JDK 17**，使用仓库自带的 Gradle Wrapper（**Gradle 8.8**），不需要另外安装 Gradle。
+根目录用于构建 Minecraft 1.20.1 / Forge 47.4.10。Minecraft 1.21.1 / NeoForge 的独立源码和 Java 21 构建步骤见 [NeoForge 构建指南](neoforge-1.21.1/BUILDING.md)。请安装 **JDK 17**，使用仓库自带的 Gradle Wrapper（**Gradle 8.8**），不需要另外安装 Gradle。
 
 ## 准备本地编译依赖
 
@@ -15,7 +15,7 @@
 
 这些第三方 JAR 不随源码仓库发布，也不会打入本模组的成品。构建脚本会从它们提取或复制所需的编译 API 到 `build/`；请勿修改原 JAR 内容。
 
-车万女仆在**编译时需要提供 API**，但在玩家游戏中仍是可选联动模组；没有安装时不会注册两颗联动宝珠。游戏环境的必需和可选前置见 [README](README.md)。
+车万女仆在**编译时需要提供 API**，但在玩家游戏中仍是可选联动模组；启用宝珠联动还需在配置中开启 `allowMaidCompat` 并重启。游戏环境的必需和可选前置见 [README](README.md)。
 
 首次构建需要联网下载 Gradle、Forge、Minecraft 开发依赖、Curios、JEI 和其他 Maven 依赖。仅在依赖已完整缓存后才适合使用 `--offline`。
 
@@ -36,7 +36,7 @@ sh ./gradlew build --no-daemon
 `build` 会编译源码、生成资源、运行现有核心回归检查，并完成 Forge 重混淆。成功后成品位于：
 
 ```text
-build/libs/blessingofpandora-1.7.3fix.jar
+build/libs/blessingofpandora-1.7.7.jar
 ```
 
 `src/test` 中的回归检查随源码提供。开发环境的独立 GameTest、客户端截图探针和本地测试日志未包含在本次源码发布中；普通 `build` 不依赖它们。

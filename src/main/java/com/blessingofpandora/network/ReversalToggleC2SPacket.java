@@ -11,6 +11,7 @@ import java.util.function.Supplier;
 public final class ReversalToggleC2SPacket
 {
     private static final BlessingDefinitions[] DEFINITIONS = BlessingDefinitions.values();
+    private static final String SPEED_LIMIT = "movement_speed_limit";
     private final UUID playerId;
     private final String definitionId;
 
@@ -23,6 +24,11 @@ public final class ReversalToggleC2SPacket
     {
         this.playerId = playerId;
         this.definitionId = definitionId;
+    }
+
+    public static ReversalToggleC2SPacket speedLimit(UUID playerId)
+    {
+        return new ReversalToggleC2SPacket(playerId, SPEED_LIMIT);
     }
 
     public static void encode(ReversalToggleC2SPacket message, FriendlyByteBuf buffer)
@@ -41,8 +47,11 @@ public final class ReversalToggleC2SPacket
             ReversalToggleC2SPacket message, Supplier<NetworkEvent.Context> contextSupplier)
     {
         NetworkEvent.Context context = contextSupplier.get();
-        ReversalClientRequests.toggle(context.getSender(), message.playerId,
-                findDefinition(message.definitionId));
+        ServerPlayer player = context.getSender();
+        if (SPEED_LIMIT.equals(message.definitionId))
+            ReversalClientRequests.toggleSpeedLimit(player, message.playerId);
+        else
+            ReversalClientRequests.toggle(player, message.playerId, findDefinition(message.definitionId));
         context.setPacketHandled(true);
     }
 

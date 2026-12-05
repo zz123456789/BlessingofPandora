@@ -1,5 +1,9 @@
 package com.blessingofpandora;
 
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.player.Player;
@@ -9,8 +13,8 @@ import java.util.UUID;
 
 public final class BlessingOwners
 {
-    private static final String MAID_CLASS =
-            "com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid";
+    private static final ResourceKey<EntityType<?>> MAID_TYPE = ResourceKey.create(
+            Registries.ENTITY_TYPE, ResourceLocation.parse("touhou_little_maid:maid"));
 
     private BlessingOwners()
     {
@@ -39,6 +43,8 @@ public final class BlessingOwners
     /** Ownership only; callers already established that this stack is a blessing. */
     static boolean hasUsableOwner(ItemStack stack, LivingEntity wearer)
     {
+        if (!LoveOrbRegistration.enabledAtStartup() && wearer instanceof TamableAnimal && isMaid(wearer))
+            return false;
         String owner = ownerId(stack);
         if (owner.isEmpty())
         {
@@ -66,6 +72,6 @@ public final class BlessingOwners
 
     public static boolean isMaid(LivingEntity wearer)
     {
-        return MAID_CLASS.equals(wearer.getClass().getName());
+        return wearer.getType().builtInRegistryHolder().is(MAID_TYPE);
     }
 }

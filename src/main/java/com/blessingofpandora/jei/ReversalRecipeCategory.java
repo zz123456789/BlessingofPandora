@@ -4,6 +4,7 @@ import com.blessingofpandora.BlessingDefinitions;
 import com.blessingofpandora.BlessingNbt;
 import com.blessingofpandora.BlessingOfPandora;
 import com.blessingofpandora.ReversalDescriptions;
+import com.blessingofpandora.client.ReversalHudClient;
 import com.blessingofpandora.client.ReversalLiveData;
 import com.blessingofpandora.client.ReversalTextLayoutCache;
 import com.blessingofpandora.client.ReversalUiResources;
@@ -132,6 +133,7 @@ public final class ReversalRecipeCategory implements IRecipeCategory<BlessingDef
         private static final TextColor GRAY = TextColor.fromRgb(0x555555);
         private final BlessingDefinitions definition;
         private final int width;
+        private boolean requestedProgress;
         private final ReversalTextLayoutCache<TextLine> layout = new ReversalTextLayoutCache<>();
 
         private LiveDescription(BlessingDefinitions definition, int width)
@@ -157,6 +159,11 @@ public final class ReversalRecipeCategory implements IRecipeCategory<BlessingDef
         @Override
         public void draw(GuiGraphics graphics, int xOffset, int yOffset)
         {
+            // JEI can prepare layouts before showing them. Refresh only on their first visible draw.
+            if (definition == BlessingDefinitions.REQUIEM && !requestedProgress)
+            {
+                requestedProgress = ReversalHudClient.requestState();
+            }
             var font = Minecraft.getInstance().font;
             for (TextLine line : lines())
             {

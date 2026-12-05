@@ -1,0 +1,10 @@
+{
+  "type": "blessingofpandora:starting_gift",
+  "conditions": [
+    {
+      "condition": "neoforge:loot_table_id",
+      "loot_table_id": "curseofpandora:pandora_initial"
+    }
+  ]
+}
+

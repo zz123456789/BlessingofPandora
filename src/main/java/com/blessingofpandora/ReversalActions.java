@@ -7,9 +7,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import org.slf4j.Logger;
-import top.theillusivec4.curios.api.CuriosApi;
-import top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler;
-import top.theillusivec4.curios.api.type.inventory.IDynamicStackHandler;
 
 public final class ReversalActions
 {
@@ -34,44 +31,28 @@ public final class ReversalActions
             return false;
         }
 
-        boolean[] converted = {false};
-        CuriosApi.getCuriosInventory(player).ifPresent(inventory -> {
-            for (ICurioStacksHandler handler : inventory.getCurios().values())
-            {
-                IDynamicStackHandler stacks = handler.getStacks();
-                for (int i = 0; i < stacks.getSlots(); i++)
-                {
-                    ItemStack stack = stacks.getStackInSlot(i);
-                    if (stack.is(curse) && !BlessingNbt.isBlessing(stack))
-                    {
-                        ItemStack blessingStack = stack.copy();
-                        BlessingNbt.convertToBlessing(
-                                blessingStack, definition, player.getUUID());
-                        stacks.setStackInSlot(i, blessingStack);
-                        BlessingAdvancements.onCurseConverted(player, definition);
-                        PandoraProgress.onCurseConverted(player);
-                        if (definition == BlessingDefinitions.FREEDOM
-                                || definition == BlessingDefinitions.FEARLESSNESS)
-                        {
-                            KillReversalProgress.reset(player, definition);
-                            BlessingReversals.syncReversalState(player);
-                        }
-                        if (definition == BlessingDefinitions.REQUIEM)
-                        {
-                            SixthCurseProgress.markCompleted(player);
-                            SixthCurseProgress.reset(player);
-                            BlessingReversals.syncReversalState(player);
-                        }
-                        announceConversion(player, curse, definition);
-                        BlessingLogs.info(LOGGER, "[BlessingOfPandora] HUD conversion succeeded: blessing={}, player={}",
-                                definition.id(), player.getScoreboardName());
-                        converted[0] = true;
-                        return;
-                    }
-                }
-            }
-        });
-        return converted[0];
+        var slot = WornPandoraSlot.find(player, stack -> stack.is(curse) && !BlessingNbt.isBlessing(stack));
+        if (slot == null) return false;
+        ItemStack blessingStack = slot.stack().copy();
+        BlessingNbt.convertToBlessing(blessingStack, definition, player.getUUID());
+        slot.handler().setStackInSlot(slot.index(), blessingStack);
+        BlessingAdvancements.onCurseConverted(player, definition);
+        PandoraProgress.onCurseConverted(player);
+        if (definition == BlessingDefinitions.FREEDOM || definition == BlessingDefinitions.FEARLESSNESS)
+        {
+            KillReversalProgress.reset(player, definition);
+            BlessingReversals.syncReversalState(player);
+        }
+        if (definition == BlessingDefinitions.REQUIEM)
+        {
+            SixthCurseProgress.markCompleted(player);
+            SixthCurseProgress.reset(player);
+            BlessingReversals.syncReversalState(player);
+        }
+        announceConversion(player, curse, definition);
+        BlessingLogs.info(LOGGER, "[BlessingOfPandora] HUD conversion succeeded: blessing={}, player={}",
+                definition.id(), player.getScoreboardName());
+        return true;
     }
 
     public static boolean revertWornBlessing(
@@ -83,31 +64,17 @@ public final class ReversalActions
             return false;
         }
 
-        boolean[] reverted = {false};
-        CuriosApi.getCuriosInventory(player).ifPresent(inventory -> {
-            for (ICurioStacksHandler handler : inventory.getCurios().values())
-            {
-                IDynamicStackHandler stacks = handler.getStacks();
-                for (int i = 0; i < stacks.getSlots(); i++)
-                {
-                    ItemStack stack = stacks.getStackInSlot(i);
-                    if (stack.is(curse) && BlessingNbt.isBlessing(stack, definition)
-                            && BlessingOwners.isOwner(stack, player.getUUID()))
-                    {
-                        ItemStack curseStack = stack.copy();
-                        BlessingNbt.revertToCurse(curseStack);
-                        stacks.setStackInSlot(i, curseStack);
-                        PandoraProgress.onCurseReverted(player);
-                        announceRevert(player, curse, definition);
-                        BlessingLogs.info(LOGGER, "[BlessingOfPandora] HUD revert succeeded: blessing={}, player={}",
-                                definition.id(), player.getScoreboardName());
-                        reverted[0] = true;
-                        return;
-                    }
-                }
-            }
-        });
-        return reverted[0];
+        var slot = WornPandoraSlot.find(player, stack -> stack.is(curse)
+                && BlessingNbt.isBlessing(stack, definition) && BlessingOwners.isOwner(stack, player.getUUID()));
+        if (slot == null) return false;
+        ItemStack curseStack = slot.stack().copy();
+        BlessingNbt.revertToCurse(curseStack);
+        slot.handler().setStackInSlot(slot.index(), curseStack);
+        PandoraProgress.onCurseReverted(player);
+        announceRevert(player, curse, definition);
+        BlessingLogs.info(LOGGER, "[BlessingOfPandora] HUD revert succeeded: blessing={}, player={}",
+                definition.id(), player.getScoreboardName());
+        return true;
     }
 
     private static void announceConversion(

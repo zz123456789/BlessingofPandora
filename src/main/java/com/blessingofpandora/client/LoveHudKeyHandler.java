@@ -70,6 +70,7 @@ public final class LoveHudKeyHandler
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void renderedTooltip(RenderTooltipEvent.Color event)
     {
+        if (!LoveOrbRegistration.isAvailable()) return;
         Minecraft mc = Minecraft.getInstance();
         hovered = event.getItemStack();
         if (!eligibleScreen(mc) || !LoveOrbRegistration.isLoveFamily(hovered))
@@ -85,6 +86,7 @@ public final class LoveHudKeyHandler
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void renderTick(TickEvent.RenderTickEvent event)
     {
+        if (!LoveOrbRegistration.isAvailable()) return;
         Minecraft mc = Minecraft.getInstance();
         if (event.phase == TickEvent.Phase.START)
         {
@@ -128,6 +130,7 @@ public final class LoveHudKeyHandler
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void clientTick(TickEvent.ClientTickEvent event)
     {
+        if (!LoveOrbRegistration.isAvailable()) return;
         if (event.phase != TickEvent.Phase.END) return;
         Minecraft mc = Minecraft.getInstance();
         if (!mc.isWindowActive()) { cancel(true); return; }

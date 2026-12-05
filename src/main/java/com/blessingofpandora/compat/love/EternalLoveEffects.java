@@ -67,6 +67,7 @@ public final class EternalLoveEffects
     /** Health may already be zero at the death-prevention hook; do not test isAlive here. */
     public static boolean isActive(LivingEntity entity)
     {
+        if (!LoveOrbRegistration.isAvailable()) return false;
         if (entity.level().isClientSide)
             return com.blessingofpandora.client.EternalLoveClient.isActive(entity);
         if (entity.isRemoved()) return false;

@@ -39,7 +39,7 @@ public final class ReversalHudClient
             return;
         }
         minecraft.setScreen(new ReversalHudScreen());
-        sendPermissionRequest(minecraft);
+        requestState();
     }
 
     public static void toggleAction()
@@ -59,16 +59,19 @@ public final class ReversalHudClient
     {
         Minecraft minecraft = Minecraft.getInstance();
         minecraft.setScreen(new ReversalHudScreen(definition, inspectedHand));
-        sendPermissionRequest(minecraft);
+        requestState();
     }
 
-    private static void sendPermissionRequest(Minecraft minecraft)
+    public static boolean requestState()
     {
-        if (minecraft.player != null)
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.player != null && minecraft.getConnection() != null)
         {
             UUID playerId = minecraft.player.getUUID();
             BlessingNetwork.CHANNEL.sendToServer(
                     new ReversalRequestC2SPacket(playerId));
+            return true;
         }
+        return false;
     }
 }

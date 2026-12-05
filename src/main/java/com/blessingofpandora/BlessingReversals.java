@@ -17,9 +17,6 @@ import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.registries.ForgeRegistries;
-import top.theillusivec4.curios.api.CuriosApi;
-import top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler;
-import top.theillusivec4.curios.api.type.inventory.IDynamicStackHandler;
 
 import org.slf4j.Logger;
 
@@ -30,8 +27,6 @@ public class BlessingReversals
 
     private static final ResourceLocation CURSE_OF_FLESH =
             ResourceLocation.parse("curseofpandora:curse_of_flesh");
-    private static final ResourceLocation CURSE_OF_METABOLISM =
-            ResourceLocation.parse("curseofpandora:curse_of_metabolism");
     private static final ResourceLocation CURSE_OF_PRUDENCE =
             ResourceLocation.parse("curseofpandora:curse_of_prudence");
     private static final ResourceLocation CURSE_OF_SPELL =
@@ -94,28 +89,24 @@ public class BlessingReversals
     public static void onMobKilled(LivingDeathEvent event)
     {
         if (event.isCanceled() || event.getEntity().level().isClientSide) return;
-        Player player = ReversalCombatCredit.player(event.getSource());
-        if (player != null)
+        LivingEntity killed = event.getEntity();
+        if (killed.getMaxHealth() < BlessingOfPandoraConfig.fourthMaxHealth()
+                || !ReversalConfigUtil.entityMatches(killed, BlessingOfPandoraConfig.fourthMob())) return;
+        var requiredEffect = ReversalConfigUtil.effect(BlessingOfPandoraConfig.fourthEffect());
+        if (requiredEffect == null || !killed.hasEffect(requiredEffect)) return;
+
+        var source = event.getSource();
+        // An ownerless final damage tick (e.g. burning or falling) can still award a vanilla kill.
+        // Never use earlier combat credit to override another attacker or an unowned projectile.
+        Player player = source.getEntity() == null && source.getDirectEntity() == null
+                ? ReversalCombatCredit.player(killed.getKillCredit())
+                : ReversalCombatCredit.player(source);
+        if (player != null && !player.isRemoved()
+                && ReversalActions.convertWornCurse(player, BlessingDefinitions.STRENGTH))
         {
-            LivingEntity killed = event.getEntity();
-            Item curseOfMetabolism = getCurse(CURSE_OF_METABOLISM);
-            MobEffect fourthEffect = ReversalConfigUtil.effect(
-                    BlessingOfPandoraConfig.fourthEffect());
-            if (isWearing(player, curseOfMetabolism)
-                    && ReversalConfigUtil.entityMatches(
-                            killed, BlessingOfPandoraConfig.fourthMob())
-                    && fourthEffect != null
-                    && killed.hasEffect(fourthEffect)
-                    && killed.getMaxHealth() >= BlessingOfPandoraConfig.fourthMaxHealth())
-            {
-                BlessingLogs.info(LOGGER, "[BlessingOfPandora] Fourth Curse condition met: player={}, mob={}, health={}, effect={}",
-                        player.getScoreboardName(),
-                        killed.getType().getDescriptionId(),
-                        killed.getMaxHealth(),
-                        fourthEffect.getDescriptionId());
-                convertWornCurse(
-                        player, curseOfMetabolism, BlessingDefinitions.STRENGTH);
-            }
+            BlessingLogs.info(LOGGER, "[BlessingOfPandora] Fourth Curse condition met: player={}, mob={}, health={}, effect={}",
+                    player.getScoreboardName(), killed.getType().getDescriptionId(), killed.getMaxHealth(),
+                    requiredEffect.getDescriptionId());
         }
     }
 
@@ -136,19 +127,15 @@ public class BlessingReversals
 
     private static void updateExperienceAbsorption(Player player)
     {
-        if (SixthCurseProgress.stateChanged(player))
-        {
-            syncReversalState(player);
-        }
         int state = SixthCurseProgress.state(player);
+        boolean changed = SixthCurseProgress.stateChanged(player, state);
         if (state == SixthCurseProgress.NOT_WEARING)
         {
-            if (SixthCurseProgress.reset(player))
-            {
-                syncReversalState(player);
-            }
+            boolean reset = SixthCurseProgress.resetIfInventoryReady(player);
+            if (reset || changed) syncReversalState(player, state);
             return;
         }
+        if (changed) syncReversalState(player, state);
         if (state != SixthCurseProgress.WEARING_CURSE)
         {
             return;
@@ -197,6 +184,11 @@ public class BlessingReversals
 
     public static void syncReversalState(Player player)
     {
+        syncReversalState(player, SixthCurseProgress.state(player));
+    }
+
+    private static void syncReversalState(Player player, int state)
+    {
         if (player instanceof ServerPlayer serverPlayer)
         {
             BlessingNetwork.sendToPlayer(
@@ -204,8 +196,8 @@ public class BlessingReversals
                     new ReversalStateS2CPacket(
                             player.getUUID(),
                             ReversalPermission.states(player),
-                            SixthCurseProgress.state(player),
-                            SixthCurseProgress.displayValue(player),
+                            state,
+                            SixthCurseProgress.displayValue(player, state),
                             KillReversalProgress.failures(player, BlessingDefinitions.FREEDOM),
                             KillReversalProgress.failures(player, BlessingDefinitions.FEARLESSNESS)));
         }
@@ -254,21 +246,8 @@ public class BlessingReversals
         {
             return ItemStack.EMPTY;
         }
-        var inventory = CuriosApi.getCuriosInventory(player).orElse(null);
-        if (inventory == null) return ItemStack.EMPTY;
-        for (ICurioStacksHandler handler : inventory.getCurios().values())
-        {
-            IDynamicStackHandler stacks = handler.getStacks();
-            for (int i = 0; i < stacks.getSlots(); i++)
-            {
-                ItemStack stack = stacks.getStackInSlot(i);
-                if (stack.is(item) && !BlessingNbt.isBlessing(stack))
-                {
-                    return stack;
-                }
-            }
-        }
-        return ItemStack.EMPTY;
+        var slot = WornPandoraSlot.find(player, stack -> stack.is(item) && !BlessingNbt.isBlessing(stack));
+        return slot == null ? ItemStack.EMPTY : slot.stack();
     }
 
     private static void convertWornCurse(Player player, Item curse, BlessingDefinitions blessing)

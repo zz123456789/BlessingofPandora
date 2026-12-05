@@ -8,6 +8,7 @@
  */
 package com.blessingofpandora.mixin;
 
+import com.blessingofpandora.LoveOrbRegistration;
 import com.blessingofpandora.client.LoveNameFontEffects;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -29,6 +30,7 @@ public abstract class LoveNameFontMixin
             boolean shadow, Matrix4f pose, MultiBufferSource buffers, Font.DisplayMode mode,
             int background, int light, CallbackInfoReturnable<Integer> cir)
     {
+        if (!LoveOrbRegistration.isAvailable()) return;
         blessingofpandora$drawLove(text.getVisualOrderText(), x, y, color, shadow, pose,
                 buffers, mode, background, light, cir);
     }
@@ -39,6 +41,7 @@ public abstract class LoveNameFontMixin
             boolean shadow, Matrix4f pose, MultiBufferSource buffers, Font.DisplayMode mode,
             int background, int light, CallbackInfoReturnable<Integer> cir)
     {
+        if (!LoveOrbRegistration.isAvailable()) return;
         blessingofpandora$drawLove(text, x, y, color, shadow, pose, buffers, mode, background, light, cir);
     }
 

@@ -7,9 +7,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import top.theillusivec4.curios.api.CuriosApi;
-import top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler;
-import top.theillusivec4.curios.api.type.inventory.IDynamicStackHandler;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -133,49 +130,14 @@ public final class BlessingNbt
     public static boolean isWearingBlessing(
             LivingEntity wearer, BlessingDefinitions definition)
     {
-        return CuriosApi.getCuriosInventory(wearer)
-                .map(inventory -> {
-                    for (ICurioStacksHandler handler : inventory.getCurios().values())
-                    {
-                        IDynamicStackHandler stacks = handler.getStacks();
-                        for (int i = 0; i < stacks.getSlots(); i++)
-                        {
-                            ItemStack stack = stacks.getStackInSlot(i);
-                            if (isBlessing(stack, definition)
-                                    && BlessingOwners.hasUsableOwner(stack, wearer))
-                            {
-                                return true;
-                            }
-                        }
-                    }
-                    return false;
-                })
-                .orElse(false);
+        return WornPandoraSlot.find(wearer, stack -> isBlessing(stack, definition)
+                && BlessingOwners.hasUsableOwner(stack, wearer)) != null;
     }
 
     public static boolean isWearingCurse(LivingEntity wearer, Item item)
     {
-        if (item == null)
-        {
-            return false;
-        }
-        return CuriosApi.getCuriosInventory(wearer)
-                .map(inventory -> {
-                    for (ICurioStacksHandler handler : inventory.getCurios().values())
-                    {
-                        IDynamicStackHandler stacks = handler.getStacks();
-                        for (int i = 0; i < stacks.getSlots(); i++)
-                        {
-                            ItemStack stack = stacks.getStackInSlot(i);
-                            if (stack.is(item) && !isBlessing(stack))
-                            {
-                                return true;
-                            }
-                        }
-                    }
-                    return false;
-                })
-                .orElse(false);
+        return item != null && WornPandoraSlot.find(wearer,
+                stack -> stack.is(item) && !isBlessing(stack)) != null;
     }
 
     public static List<Component> withoutBlankLines(List<Component> tooltips)

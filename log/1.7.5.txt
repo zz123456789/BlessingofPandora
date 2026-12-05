@@ -1,0 +1,17 @@
+# 1.7.5
+
+## 中文
+
+- 修复带有塑魂效果的玩家登录时，服务端崩溃并提示“无效的玩家数据”的问题。
+- 调整塑魂的读档处理：加载时仅恢复正确的属性加成，效果的给予、移除和续期在进入游戏后正常处理；保留合法生命值，不额外治疗。
+- 新增 Minecraft 1.21.1 NeoForge 独立版本，移植七诅咒反转、七祝福、爱恋与进化宝珠、女仆联动、HUD、JEI 和进度页面，并适配新版潘多拉的项链内部饰品及数据组件。
+
+1.20.1 Forge 与 1.21.1 NeoForge 使用不同文件，请按游戏版本和加载器选择。建议客户端与服务端同时更新至 1.7.5。
+
+## English
+
+- Fixed a server crash and “Invalid player data” when players logged in with Soul Sculpting saved on them.
+- Loading now restores only the appropriate attribute bonuses. Effect application, removal and renewal resume after entering the game, preserving valid health without providing extra healing.
+- Added a separate Minecraft 1.21.1 NeoForge version, porting all seven reversals and blessings, Love and its evolved orb, maid integration, HUDs, JEI guides and advancements, including the new Pandora necklace storage and item components.
+
+Minecraft 1.20.1 Forge and 1.21.1 NeoForge require different files. Choose the matching game version and loader, and update both client and server to 1.7.5.

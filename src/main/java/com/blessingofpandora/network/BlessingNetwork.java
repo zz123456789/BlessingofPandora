@@ -1,5 +1,6 @@
 package com.blessingofpandora.network;
 
+import com.blessingofpandora.LoveOrbRegistration;
 import com.blessingofpandora.BlessingOfPandora;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -11,7 +12,8 @@ import net.minecraftforge.network.simple.SimpleChannel;
 public final class BlessingNetwork
 {
     // 1.7.3 adds authoritative Love progression and equipped eternal-ability state.
-    private static final String PROTOCOL_VERSION = "7";
+    private static final String PROTOCOL_VERSION = LoveOrbRegistration.enabledAtStartup()
+            ? "8-allowMaidCompat=true" : "8-allowMaidCompat=false";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(BlessingOfPandora.MODID, "main"),

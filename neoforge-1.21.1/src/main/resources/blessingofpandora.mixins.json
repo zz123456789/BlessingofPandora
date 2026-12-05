@@ -1,0 +1,43 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.blessingofpandora.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "LoveMobMoveControlAccessor",
+    "BlessingHealthLoadMixin",
+    "PandoraBlessingTokenMixin",
+    "EternalLoveFlightPacketMixin",
+    "EternalLoveFlightPlayerMixin",
+    "EternalLoveArmorAttributeMixin",
+    "EternalLoveLivingCombatMixin",
+    "EternalLoveServerPlayerDeathMixin",
+    "EternalLoveMaidCombatMixin",
+    "LoveNameItemStackMixin",
+    "LoveMaidDeathMixin",
+    "LoveMaidChessMixin",
+    "LoveMaidChessRoundMixin",
+    "LoveMaidChessEndgameMixin",
+    "LoveMaidGomokuStateMixin",
+    "BlessingCuriosEntitySlotsMixin",
+    "ItemStackRarityMixin",
+    "ItemStackBlessingNameMixin",
+    "EnchantmentCompatibilityMixin",
+    "AnvilMenuMixin",
+    "GrindstoneMenuMixin",
+    "BlessingMovementAttributeMixin",
+    "BlessingLivingDamageMixin",
+    "BlessingPlayerDamageMixin"
+  ],
+  "client": [
+    "LoveNameFontMixin",
+    "ItemStackMixin",
+    "BlessingAdvancementWidgetMixin",
+    "BlessingAdvancementToastMixin",
+    "BlessingAdvancementsScreenMixin",
+    "BlessingAdvancementChatMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

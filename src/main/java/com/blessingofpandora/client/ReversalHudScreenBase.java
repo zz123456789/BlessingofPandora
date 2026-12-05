@@ -23,7 +23,7 @@ public abstract class ReversalHudScreenBase extends Screen
     private static final int BUTTON_HEIGHT = 16;
     private static final int TITLE_Y = 12;
     private static final int CONTENT_TOP_OFFSET = 30;
-    private static final int CONTENT_BOTTOM_OFFSET = 6;
+    private static final int CONTENT_BOTTOM_OFFSET = 29;
     private static final Component ORNAMENT = Component.literal("✦");
 
     protected final BlessingDefinitions[] definitions;
@@ -43,7 +43,7 @@ public abstract class ReversalHudScreenBase extends Screen
         this.conditionLayouts = new ArrayList<>(definitions.length);
         for (int i = 0; i < definitions.length; i++)
         {
-            rowTitles[i] = Component.literal((i + 1) + ". ")
+            rowTitles[i] = Component.literal((definitions[i].ordinal() + 1) + ". ")
                     .append(Component.translatable(definitions[i].nameKey()));
             conditionLayouts.add(new ReversalTextLayoutCache<>());
         }
@@ -61,6 +61,10 @@ public abstract class ReversalHudScreenBase extends Screen
     protected void init()
     {
         scrollOffset = 0;
+        Layout layout = layout();
+        MovementSpeedLimitButton speedLimit = addRenderableWidget(new MovementSpeedLimitButton());
+        speedLimit.place(font, layout.panelX + layout.panelWidth - 10,
+                layout.panelY + layout.panelHeight - 23, Math.max(1, layout.panelWidth - 20));
     }
 
     @Override
@@ -98,7 +102,7 @@ public abstract class ReversalHudScreenBase extends Screen
                 return true;
             }
         }
-        return false;
+        return super.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override
@@ -151,6 +155,7 @@ public abstract class ReversalHudScreenBase extends Screen
         {
             drawScrollbar(graphics, layout);
         }
+        super.render(graphics, mouseX, mouseY, partialTick);
     }
 
     private void drawPanelFrame(

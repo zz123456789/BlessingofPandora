@@ -1,0 +1,156 @@
+[
+  {
+    "project": "curse-of-pandora",
+    "version": "3.0.7",
+    "id": "rHZenpDk",
+    "hashes": {
+      "sha1": "74fab19379c6708a0881bae0bc9bd49952f30bc5",
+      "sha512": "9ceddd87d224a9193cf8e079b42f7592297e68884e7ee34ad3d768906886881c3787911536fa13ad475653abb334588ec80deaa1e359f2d94010b99ccb7bab24"
+    },
+    "url": "https://cdn.modrinth.com/data/FOXoL6St/versions/fhvmJ7Xb/curseofpandora-3.0.7.jar",
+    "filename": "curseofpandora-3.0.7.jar",
+    "primary": true,
+    "size": 898208,
+    "file_type": null
+  },
+  {
+    "project": "l2library",
+    "version": "3.0.10",
+    "id": "Ii3Gt0BZ",
+    "hashes": {
+      "sha1": "e836d4d787a54213b60af6c4df85b5f0189697fe",
+      "sha512": "8cf6dd51de031644182e945f60596e14b64eb8158cf74b3415acb01b3017f1c3a574a97a3306dd63eca1c0738dfa011ac530f7d7dba18d8d29b5da5f42c396f2"
+    },
+    "url": "https://cdn.modrinth.com/data/4Vh3BQ3F/versions/tmLrL542/l2library-3.0.10.jar",
+    "filename": "l2library-3.0.10.jar",
+    "primary": true,
+    "size": 1180977,
+    "file_type": null
+  },
+  {
+    "project": "l2-complements",
+    "version": "3.1.3",
+    "id": "xis2sfM1",
+    "hashes": {
+      "sha512": "fa8f15d6ada670cf26ad9e2b9a3cea6ba34064017f9b421089357e206016be3e1491694f2d6140b41866d447249f8744b94eeab44abaa61f248fa255bfa7cd72",
+      "sha1": "6d099233bc741904d5561239c6aa5ac4a78c27c8"
+    },
+    "url": "https://cdn.modrinth.com/data/oPrh2Lz3/versions/KTaffFua/l2complements-3.1.3.jar",
+    "filename": "l2complements-3.1.3.jar",
+    "primary": true,
+    "size": 1129976,
+    "file_type": null
+  },
+  {
+    "project": "touhou-little-maid",
+    "version": "1.5.3-neoforge+mc1.21.1",
+    "id": "Eq6AgRt6",
+    "hashes": {
+      "sha1": "f96507810deaa2ffd8c3bd86a79d6ccbd56ca32e",
+      "sha512": "147bc10f5cc7159ee16c4918795155b3e52cf6bab5e09f588ed3fec14f8b47bbc512948bb8fef30346a47feba2692b6dbe20781c6cc1dc1d2c6b9377a9649bbe"
+    },
+    "url": "https://cdn.modrinth.com/data/R0bDWFAW/versions/tXG1TkGx/touhoulittlemaid-1.5.3-neoforge%2Bmc1.21.1.jar",
+    "filename": "touhoulittlemaid-1.5.3-neoforge+mc1.21.1.jar",
+    "primary": true,
+    "size": 24408776,
+    "file_type": null
+  },
+  {
+    "project": "touhou-little-maid",
+    "version": "1.5.3-neoforge+mc1.21.1",
+    "id": "770URhk6",
+    "hashes": {
+      "sha1": "cc8a36d873b096fc804f608f6d4d6238a4a916db",
+      "sha512": "67d1cb3ee51dbee0f2e4301dc08a23e99909f7ee09b695fd32cdff7d8a514a673add2b72a72dd3c9097ac5821ffbbfd3e956168b3d82853be4e147bbab71a440"
+    },
+    "url": "https://cdn.modrinth.com/data/R0bDWFAW/versions/tXG1TkGx/touhou-little-maid-1.5.3-neoforge%2Bmc1.21.1-sources.jar",
+    "filename": "touhou-little-maid-1.5.3-neoforge+mc1.21.1-sources.jar",
+    "primary": false,
+    "size": 21625640,
+    "file_type": "sources-jar"
+  },
+  {
+    "project": "curios",
+    "version": "9.5.1+1.21.1",
+    "id": "b2ffV495",
+    "hashes": {
+      "sha512": "5981a267686b744e7e3c227f78cbcd5267c14ac6979a28e814695f4589273998563147207fef4a5cdb7cdbdc39797cd95d9e4abadb55869f18e02a38d0654ae5",
+      "sha1": "418fcd42e3a7844c9bdc71c9b6401fdb3894e0c4"
+    },
+    "url": "https://cdn.modrinth.com/data/vvuO3ImH/versions/yohfFbgD/curios-neoforge-9.5.1%2B1.21.1.jar",
+    "filename": "curios-neoforge-9.5.1+1.21.1.jar",
+    "primary": true,
+    "size": 410690,
+    "file_type": null
+  },
+  {
+    "project": "curios",
+    "version": "9.5.1+1.21.1",
+    "id": "R6dgxr86",
+    "hashes": {
+      "sha512": "bcd38309de015d46ff84d23bcbe19dd87ee3d9dd9208c2d696cbc0366d2b6ad5c52c49b6651bf72df897c2bc175078a2427651ebab5849c19f5be12342bf1e20",
+      "sha1": "cb1f24ce0b444608e635057bf0821cc56d455ef0"
+    },
+    "url": "https://cdn.modrinth.com/data/vvuO3ImH/versions/yohfFbgD/curios-neoforge-9.5.1%2B1.21.1-api.jar",
+    "filename": "curios-neoforge-9.5.1+1.21.1-api.jar",
+    "primary": false,
+    "size": 131888,
+    "file_type": null
+  },
+  {
+    "project": "curios",
+    "version": "9.5.1+1.21.1",
+    "id": "Lvyc9Kw0",
+    "hashes": {
+      "sha512": "590b29cd2db0beccc6b116c91128b861cd837d2f91dd6f0a7619541b3cc06e69ac9f15c920063b2645385f2e1d82ad05f8a978c2688e04cf3b0e5fbf15272e26",
+      "sha1": "6182eb01cbfb2c235ff4b12024b9270d16866ddf"
+    },
+    "url": "https://cdn.modrinth.com/data/vvuO3ImH/versions/yohfFbgD/curios-neoforge-9.5.1%2B1.21.1-sources.jar",
+    "filename": "curios-neoforge-9.5.1+1.21.1-sources.jar",
+    "primary": false,
+    "size": 265975,
+    "file_type": null
+  },
+  {
+    "project": "jei",
+    "version": "19.64.0.455",
+    "id": "ngbRb9r5",
+    "hashes": {
+      "sha1": "f6d6fc08d54c40752926b570a2220471e8c45c1a",
+      "sha512": "fdd02e57ce4dcf20b69860a5ace1b97d9a771486241179cf9edfe71e30c69bb4003b046d0cce8d8c4913b9689f1d8b04cf0542b0b04a6cf0b3b0465f3bb11702"
+    },
+    "url": "https://cdn.modrinth.com/data/u6dRKJwZ/versions/iv3KiVkE/jei-1.21.1-neoforge-19.64.0.455.jar",
+    "filename": "jei-1.21.1-neoforge-19.64.0.455.jar",
+    "primary": true,
+    "size": 2375741,
+    "file_type": null
+  },
+  {
+    "project": "irons-spells-n-spellbooks",
+    "version": "1.21.1-3.16.3",
+    "id": "slKLosTb",
+    "hashes": {
+      "sha1": "e8832385c01db56b9fcb19c48fcedc76a3a70d92",
+      "sha512": "fd782f98c6c59b193c4832f33775291d2a7e639e1e23dd47510bfb494d99d182bec1253566b9394f96c733a0d0108be34bd729614b82dc29e55e096fdeb96f5b"
+    },
+    "url": "https://cdn.modrinth.com/data/s4OWxYQQ/versions/slKLosTb/irons_spellbooks-1.21.1-3.16.3.jar",
+    "filename": "irons_spellbooks-1.21.1-3.16.3.jar",
+    "primary": true,
+    "size": 13890045,
+    "file_type": null
+  },
+  {
+    "project": "ars-nouveau",
+    "version": "5.13.5",
+    "id": "ALmdjtiq",
+    "hashes": {
+      "sha1": "cdc946c63e1eb676f0e29e4640335c0ce68d7de3",
+      "sha512": "be9cc13c9bab1808605ef5bb2b8a32a8a3bba169094e364d8aad0c5fafeb8a83ecabbcb0a0dba2b3806e0d3090172c1cf1d89792d814ac2fe9d07018d4445c49"
+    },
+    "url": "https://cdn.modrinth.com/data/TKB6INcv/versions/ALmdjtiq/ars_nouveau-1.21.1-5.13.5.jar",
+    "filename": "ars_nouveau-1.21.1-5.13.5.jar",
+    "primary": true,
+    "size": 19874860,
+    "file_type": null
+  }
+]

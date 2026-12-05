@@ -1,5 +1,6 @@
 package com.blessingofpandora.compat.love;
 
+import com.blessingofpandora.LoveOrbRegistration;
 import net.minecraft.world.entity.player.Abilities;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -19,7 +20,7 @@ public final class EternalLoveFlight
 
     public static boolean allowed(Abilities abilities)
     {
-        return abilities.mayfly || LEASES.contains(abilities);
+        return abilities.mayfly || (LoveOrbRegistration.enabledAtStartup() && LEASES.contains(abilities));
     }
 
     static boolean acquire(Abilities abilities) { return LEASES.add(abilities); }

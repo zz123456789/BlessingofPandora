@@ -1,5 +1,7 @@
 package com.blessingofpandora.compat.maid;
 
+import static com.blessingofpandora.compat.love.EternalLoveMobility.SAVED_GRAVITY;
+
 import com.blessingofpandora.mixin.LoveMobMoveControlAccessor;
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import net.minecraft.core.BlockPos;
@@ -24,7 +26,6 @@ import java.util.UUID;
 /** 1.5.3 has ground/water navigation only; installs a real 3D navigator/controller while following in flight. */
 public final class EternalLoveMaidFlight
 {
-    private static final String SAVED_GRAVITY = "blessingofpandora:eternal_previous_gravity";
     private static final Map<UUID, Flight> FLIGHTS = new HashMap<>();
     private static final class Flight
     {
@@ -137,15 +138,6 @@ public final class EternalLoveMaidFlight
         maid.setNoGravity(flight.previousNoGravity);
         maid.getPersistentData().remove(SAVED_GRAVITY);
         maid.fallDistance = 0;
-    }
-
-    public static void restoreSavedGravity(LivingEntity entity)
-    {
-        if (entity.getPersistentData().contains(SAVED_GRAVITY))
-        {
-            entity.setNoGravity(entity.getPersistentData().getBoolean(SAVED_GRAVITY));
-            entity.getPersistentData().remove(SAVED_GRAVITY);
-        }
     }
 
     public static void clearAll()

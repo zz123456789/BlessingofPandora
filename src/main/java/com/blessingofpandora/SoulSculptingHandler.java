@@ -40,10 +40,14 @@ public final class SoulSculptingHandler
         refresh(entity, true);
     }
 
-    /** Attributes/effects have loaded, but vanilla has not clamped the saved Health yet. */
+    /** Restore only attributes before vanilla clamps Health; the player connection is not ready yet. */
     public static void restoreLoadedAttributes(LivingEntity entity)
     {
-        if (!entity.level().isClientSide) refresh(entity, false);
+        if (entity.level().isClientSide) return;
+        boolean savedSoul = entity.hasEffect(BlessingOfPandora.SOUL_SCULPTING.get());
+        // Effect changes send packets on ServerPlayer. Leave additions, removals and
+        // renewals to the normal tick, including when loading an already connected entity.
+        updateAttributeModifiers(entity, savedSoul && hasEnoughOtherEffects(entity, true), false);
     }
 
     private static void refresh(LivingEntity entity, boolean clampHealth)
@@ -115,8 +119,11 @@ public final class SoulSculptingHandler
 
     private static void updateAttributeModifiers(LivingEntity entity, boolean clampHealth)
     {
-        boolean active = entity.hasEffect(
-                BlessingOfPandora.SOUL_SCULPTING.get());
+        updateAttributeModifiers(entity, entity.hasEffect(BlessingOfPandora.SOUL_SCULPTING.get()), clampHealth);
+    }
+
+    private static void updateAttributeModifiers(LivingEntity entity, boolean active, boolean clampHealth)
+    {
         boolean changed = applyMaxHealthModifier(entity, active);
         applyDamageTakenModifier(entity, active);
         if (changed && clampHealth && entity.getHealth() > entity.getMaxHealth())

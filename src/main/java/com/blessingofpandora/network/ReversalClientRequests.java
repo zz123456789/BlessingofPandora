@@ -4,6 +4,7 @@ import com.blessingofpandora.BlessingDefinitions;
 import com.blessingofpandora.BlessingOfPandora;
 import com.blessingofpandora.BlessingReversals;
 import com.blessingofpandora.ReversalPermission;
+import com.blessingofpandora.MovementSpeedLimit;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
@@ -24,6 +25,7 @@ public final class ReversalClientRequests
     private static final class Inbox
     {
         int toggles;
+        boolean toggleSpeedLimit;
         boolean requested, touched;
         // These three fields belong only to the server thread.
         boolean sendConfig, sendState;
@@ -31,6 +33,13 @@ public final class ReversalClientRequests
     }
 
     private ReversalClientRequests() {}
+
+    static void toggleSpeedLimit(ServerPlayer player, UUID claimedPlayer)
+    {
+        if (player == null || !player.getUUID().equals(claimedPlayer)) return;
+        Inbox box = INBOXES.computeIfAbsent(player, ignored -> new Inbox());
+        synchronized (box) { box.toggleSpeedLimit = !box.toggleSpeedLimit; }
+    }
 
     public static void request(ServerPlayer player, UUID claimedPlayer)
     {
@@ -62,8 +71,11 @@ public final class ReversalClientRequests
             if (player.isRemoved() || player.connection == null || !player.connection.connection.isConnected())
             { INBOXES.remove(player, box); return; }
             int toggles;
+            boolean toggleSpeedLimit;
             synchronized (box)
             {
+                toggleSpeedLimit = box.toggleSpeedLimit;
+                box.toggleSpeedLimit = false;
                 toggles = box.toggles;
                 box.sendConfig |= box.requested;
                 box.sendState |= box.requested || box.touched;
@@ -73,6 +85,7 @@ public final class ReversalClientRequests
             if (toggles != 0)
                 for (BlessingDefinitions definition : BlessingDefinitions.values())
                     if ((toggles & 1 << definition.ordinal()) != 0) ReversalPermission.toggle(player, definition);
+            if (toggleSpeedLimit) MovementSpeedLimit.setEnabled(player, !MovementSpeedLimit.isEnabled(player));
             // Mutations follow the next server tick; only responses are throttled.
             if (box.sendState && now >= box.nextSync)
             {

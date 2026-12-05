@@ -35,6 +35,7 @@ public final class EternalLoveMobility
     public static final int OLD_CHUNK_LIFETIME = 600;
     // At most one movement per game tick and a 600-tick window: <= 600 old tickets plus one current.
     public static final int MAX_OLD_CHUNKS = OLD_CHUNK_LIFETIME;
+    public static final String SAVED_GRAVITY = "blessingofpandora:eternal_previous_gravity";
     private static final String FLIGHT_GRANTED = "blessingofpandora:eternal_flight_granted";
     private static final Map<UUID, State> STATES = new HashMap<>();
     private static boolean registered, validationRegistered;
@@ -65,7 +66,6 @@ public final class EternalLoveMobility
         registered = true;
         registerTicketValidation();
         var bus = MinecraftForge.EVENT_BUS;
-        bus.addListener(EternalLoveMobility::onEntityJoin);
         bus.addListener((ServerStoppingEvent event) -> serverStopped());
     }
 
@@ -80,6 +80,7 @@ public final class EternalLoveMobility
             for (UUID owner : helper.getEntityTickets().keySet()) helper.removeAllTickets(owner);
         });
         // Borrowed flight may also remain in a player save after a crash followed by uninstalling Maid.
+        MinecraftForge.EVENT_BUS.addListener(EternalLoveMobility::onEntityJoin);
         MinecraftForge.EVENT_BUS.addListener(EternalLoveMobility::onLogin);
     }
 
@@ -237,8 +238,12 @@ public final class EternalLoveMobility
 
     private static void onEntityJoin(EntityJoinLevelEvent event)
     {
-        if (!event.getLevel().isClientSide() && event.getEntity() instanceof LivingEntity living)
-            EternalLoveMaidFlight.restoreSavedGravity(living);
+        if (!event.getLevel().isClientSide() && event.getEntity() instanceof TamableAnimal maid
+                && maid.getPersistentData().contains(SAVED_GRAVITY))
+        {
+            maid.setNoGravity(maid.getPersistentData().getBoolean(SAVED_GRAVITY));
+            maid.getPersistentData().remove(SAVED_GRAVITY);
+        }
     }
 
     public static void serverStopped()

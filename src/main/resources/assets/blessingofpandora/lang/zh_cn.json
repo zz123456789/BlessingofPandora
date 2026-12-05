@@ -1,4 +1,7 @@
 {
+  "blessingofpandora.hud.speed_limit.on": "强壮 · 移速上限：开",
+  "blessingofpandora.hud.speed_limit.off": "强壮 · 移速上限：关",
+  "blessingofpandora.hud.speed_limit.hint": "将你的移动速度限制在玩家基础移速的 150%。冲刺、迅捷和第四祝福的加成都计入上限。",
   "tooltip.blessingofpandora.love.summary": "佩戴于潘多拉串饰，让女仆共享已适配的饰品效果。",
   "tooltip.blessingofpandora.love.eternal_summary": "保留饰品共享，并为你与绑定女仆赋予七项永生之力。",
   "tooltip.blessingofpandora.love.rules": "首次佩戴后，酸涩与违誓规则持续生效。",
@@ -192,8 +195,8 @@
   "jei.blessingofpandora.reversal_spirit.result": "· 转化获得理想第三祝福：精神",
   "jei.blessingofpandora.reversal_strength.title": "理想第四祝福：强壮 · 反转方式",
   "jei.blessingofpandora.reversal_strength.step_1": "· 佩戴现实第四诅咒：羸弱，并允许自动反转",
-  "jei.blessingofpandora.reversal_strength.step_2": "· 你或你的仆从击杀%1$s，生命上限≥%2$s且带有%3$s效果",
-  "jei.blessingofpandora.reversal_strength.step_2.any": "· 你或你的仆从击杀生命上限≥%1$s且带有%2$s效果的生物",
+  "jei.blessingofpandora.reversal_strength.step_2": "· 你或你的仆从击杀生命上限≥%2$s的%1$s。致命一击前，目标须已带有%3$s",
+  "jei.blessingofpandora.reversal_strength.step_2.any": "· 你或你的仆从击杀生命上限≥%1$s的生物。致命一击前，目标须已带有%2$s",
   "jei.blessingofpandora.reversal_strength.result": "· 转化获得理想第四祝福：强壮",
   "jei.blessingofpandora.reversal_fearlessness.title": "理想第五祝福：无畏 · 反转方式",
   "jei.blessingofpandora.reversal_fearlessness.step_1": "· 佩戴现实第五诅咒：恐惧，并允许自动反转",

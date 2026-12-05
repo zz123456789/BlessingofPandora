@@ -1,0 +1,13 @@
+# 1.7.6
+
+## 中文
+
+- 车万女仆联动默认关闭。安装女仆后，在 `config/blessingofpandora.toml` 中将 `allowMaidCompat` 改为 `true` 并重启即可开启。联机时双方设置须一致。保留女仆模组并关闭联动时，已有宝珠和绑定进度会保存。
+- 修复第四诅咒「羸弱」漏算间接击杀的问题。先给目标施加虚弱，再将它击落，若原版仍记作你或仆从的击杀，即可反转。默认生命上限要求为至少 325 点。单项反转页面也会显示对应诅咒的正确序号。
+- 反转与爱恋 HUD 新增个人移速上限。开启后，冲刺、迅捷与「强壮」等加成叠加后的移动速度最多为原版玩家基础值的 150%。默认关闭，重登和重生后保留选择。
+
+## English
+
+- Touhou Little Maid integration is off by default. With Maid installed, set `allowMaidCompat = true` in `config/blessingofpandora.toml` and restart. Use matching settings on multiplayer clients and servers. Existing orbs and bond progress are preserved while integration is off and Maid stays installed.
+- Fixed missed indirect kills for the fourth curse. Weakening a target and knocking it to its death now counts while vanilla still credits the kill to you or your companion. The default requirement is at least 325 maximum health. Individual reversal pages now display the correct curse number.
+- Added a personal speed cap to the reversal and Love HUDs. It limits movement speed to 150% of a vanilla player's base speed after bonuses from sprinting, Swiftness, Strength and other sources. The toggle starts off and survives relogging and respawning.

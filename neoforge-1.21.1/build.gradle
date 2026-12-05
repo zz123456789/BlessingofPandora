@@ -1,0 +1,117 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.148'
+    id 'idea'
+}
+
+version = mod_version
+group = mod_group_id
+base { archivesName = "${mod_id}-neoforge-1.21.1" }
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+// These official distribution JARs are compile/runtime inputs only, never bundled.
+// Keep them outside the normal Forge build and out of source/release archives.
+def dependencyDirectory = providers.gradleProperty('dependencyDirectory')
+        .map { file(it) }.getOrElse(file('../build/validation175-neoforge/dependencies'))
+def compileJars = [
+        'curseofpandora-3.0.7.jar', 'pandora-1.0.4.jar',
+        'l2library-3.0.10.jar', 'l2complements-3.1.3.jar',
+        'Registrate-MC1.21-1.3.0+67.jar', 'l2core-3.0.9+1.jar',
+        'l2damagetracker-3.0.8+3.jar', 'l2serial-3.1.2.jar',
+        'l2itemselector-3.1.6.jar', 'l2menustacker-3.0.10.jar',
+        'l2modularblocks-3.0.0+4.jar', 'l2tabs-3.0.6+7.jar',
+        'curios-neoforge-9.5.1+1.21.1.jar',
+        'jei-1.21.1-neoforge-19.64.0.455.jar',
+        'touhoulittlemaid-1.5.3-neoforge+mc1.21.1.jar',
+        'irons_spellbooks-1.21.1-3.16.3.jar', 'ars_nouveau-1.21.1-5.13.5.jar'
+]
+def runtimeJars = [
+        'curseofpandora-3.0.7.jar', 'l2library-3.0.10.jar',
+        'l2complements-3.1.3.jar', 'curios-neoforge-9.5.1+1.21.1.jar',
+        'jei-1.21.1-neoforge-19.64.0.455.jar'
+]
+if (providers.gradleProperty('withMaid').getOrElse('true').toBoolean())
+    runtimeJars.add('touhoulittlemaid-1.5.3-neoforge+mc1.21.1.jar')
+compileJars.each { name ->
+    if (!new File(dependencyDirectory, name).isFile())
+        throw new GradleException("Missing official dependency: ${new File(dependencyDirectory, name)}; see BUILDING.md")
+}
+
+configurations { runtimeClasspath.extendsFrom localRuntime }
+dependencies {
+    compileOnly files(compileJars.collect { new File(dependencyDirectory, it) })
+    localRuntime files(runtimeJars.collect { new File(dependencyDirectory, it) })
+}
+
+neoForge {
+    version = project.neo_version
+    runs {
+        client { client() }
+        server { server(); programArgument '--nogui' }
+        gameTestServer {
+            type = 'gameTestServer'
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+        configureEach {
+            gameDirectory = file("build/runs/${name}")
+            logLevel = org.slf4j.event.Level.INFO
+        }
+    }
+    mods { "${mod_id}" { sourceSet sourceSets.main } }
+}
+
+sourceSets.main.resources.srcDir 'src/generated/resources'
+// These regression programs exercise Minecraft types without opening a game world.
+// ModDev adds those dependencies to main only, so share that classpath explicitly.
+sourceSets.test {
+    compileClasspath += sourceSets.main.compileClasspath
+    runtimeClasspath += sourceSets.main.runtimeClasspath + sourceSets.main.compileClasspath
+}
+tasks.named('processResources', ProcessResources) {
+    def properties = [minecraft_version: minecraft_version, minecraft_version_range: minecraft_version_range,
+                      neo_version: neo_version, neo_version_range: neo_version_range,
+                      loader_version_range: loader_version_range, mod_id: mod_id, mod_name: mod_name,
+                      mod_license: mod_license, mod_version: mod_version, mod_authors: mod_authors,
+                      mod_description: mod_description]
+    inputs.properties properties
+    filesMatching(['META-INF/neoforge.mods.toml', 'pack.mcmeta']) { expand properties }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs.addAll(['-Xmaxerrs', '1000'])
+}
+
+// These regression suites are executable main classes, run by the two verification
+// tasks attached to check below. There are no JUnit test methods in this source set.
+tasks.named('test', Test) { failOnNoDiscoveredTests = false }
+tasks.named('jar', Jar) {
+    // Preserve the corresponding source required by the flowing-name adaptation's MPL notice.
+    from('src/main/java') {
+        include 'com/blessingofpandora/LoveNameStyle.java'
+        include 'com/blessingofpandora/client/LoveNameFontEffects.java'
+        include 'com/blessingofpandora/mixin/LoveNameFontMixin.java'
+        include 'com/blessingofpandora/mixin/LoveNameItemStackMixin.java'
+        into 'META-INF/third-party/tlt-love-name/source'
+    }
+    manifest.attributes('Implementation-Title': mod_name,
+            'Implementation-Version': project.version,
+            'Implementation-Vendor': mod_authors)
+}
+
+idea.module { downloadSources = true; downloadJavadoc = true }
+
+tasks.register('verifyBlessingBenefits', JavaExec) {
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.blessingofpandora.BenefitOptimizationChecks'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+tasks.register('verifyCoreRegression', JavaExec) {
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.blessingofpandora.CoreRegressionChecks'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+    systemProperty 'blessingofpandora.dependencyDirectory', dependencyDirectory.absolutePath
+}
+tasks.named('check') { dependsOn 'verifyBlessingBenefits', 'verifyCoreRegression' }

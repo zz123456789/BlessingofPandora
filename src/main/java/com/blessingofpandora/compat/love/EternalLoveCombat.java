@@ -1,5 +1,6 @@
 package com.blessingofpandora.compat.love;
 
+import com.blessingofpandora.LoveOrbRegistration;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
@@ -67,6 +68,7 @@ public final class EternalLoveCombat
     /** Override the final result only; preserve every original base value and modifier. */
     public static double armorValue(AttributeInstance attribute, double original)
     {
+        if (!LoveOrbRegistration.isAvailable()) return original;
         if (attribute.getAttribute() != Attributes.ARMOR) return original;
         WeakReference<LivingEntity> reference = ARMOR_OWNERS.get(attribute);
         LivingEntity entity = reference == null ? null : reference.get();
@@ -100,6 +102,7 @@ public final class EternalLoveCombat
 
     public static boolean blocksAttack(LivingEntity target, DamageSource source)
     {
+        if (!LoveOrbRegistration.isAvailable()) return false;
         LivingEntity attacker = responsibleAttacker(source);
         return attacker != null && EternalLoveEffects.isBoundPair(attacker, target);
     }

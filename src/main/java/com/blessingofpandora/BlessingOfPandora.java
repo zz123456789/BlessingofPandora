@@ -103,7 +103,7 @@ public class BlessingOfPandora
         ModLoadingContext.get().registerConfig(
                 ModConfig.Type.COMMON,
                 BlessingOfPandoraConfig.SPEC,
-                "blessingofpandora.toml");
+                BlessingOfPandoraConfig.FILE_NAME);
 
         IEventBus modEventBus = context.getModEventBus();
         LOOT_MODIFIERS.register(modEventBus);

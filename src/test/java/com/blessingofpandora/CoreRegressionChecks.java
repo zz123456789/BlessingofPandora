@@ -234,7 +234,9 @@ public final class CoreRegressionChecks
                 && Integer.valueOf(4_000_000).equals(config.get("reversal_sixth.experience")), "valid custom settings survive correction");
         config.set("giveStartingNecklace", true);
         config.set("giveStartingCurses", true);
-        config.set("reversal_sixth.experience", 2_000_000);
+        check(BlessingOfPandoraConfig.SIXTH_EXPERIENCE.getDefault() == 1_200_000, "default sixth curse XP target");
+        config.set("reversal_sixth.experience", BlessingOfPandoraConfig.SIXTH_EXPERIENCE.getDefault());
+        config.set("reversal_sixth.experienceDefaultMigrated", true);
         var sample = java.nio.file.Path.of("build/reports/blessingofpandora.toml");
         java.nio.file.Files.createDirectories(sample.getParent());
         java.nio.file.Files.writeString(sample, new com.electronwill.nightconfig.toml.TomlWriter().writeToString(config));

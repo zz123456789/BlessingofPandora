@@ -1,7 +1,7 @@
 package com.blessingofpandora;
 
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
+import top.theillusivec4.curios.api.CuriosApi;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 
@@ -43,6 +43,13 @@ public final class SixthCurseProgress
         return existed;
     }
 
+    static boolean resetIfInventoryReady(Player player)
+    {
+        if (get(player) == 0) return false;
+        var inventory = CuriosApi.getCuriosInventory(player).orElse(null);
+        return inventory != null && !inventory.getCurios().isEmpty() && reset(player);
+    }
+
     static long getStored(CompoundTag persisted)
     {
         return Math.max(0L, persisted.getLong(PROGRESS));
@@ -78,8 +85,6 @@ public final class SixthCurseProgress
         {
             return WEARING_CURSE;
         }
-        // Re-read through Curios: inherited holders can schedule another update
-        // from the first scan's resize or equip callbacks.
         if (BlessingNbt.isWearingBlessing(player, BlessingDefinitions.REQUIEM))
         {
             return isCompleted(player)
@@ -91,16 +96,25 @@ public final class SixthCurseProgress
 
     public static boolean stateChanged(Player player)
     {
-        int current = state(player);
+        return stateChanged(player, state(player));
+    }
+
+    static boolean stateChanged(Player player, int current)
+    {
         CompoundTag root = player.getPersistentData();
         boolean changed = !root.contains(LAST_STATE) || root.getInt(LAST_STATE) != current;
-        if (changed || !root.contains(LAST_STATE, Tag.TAG_INT)) root.putInt(LAST_STATE, current);
+        if (changed) root.putInt(LAST_STATE, current);
         return changed;
     }
 
     public static long displayValue(Player player)
     {
-        if (state(player) == WEARING_COMPLETED_BLESSING)
+        return displayValue(player, state(player));
+    }
+
+    static long displayValue(Player player, int state)
+    {
+        if (state == WEARING_COMPLETED_BLESSING)
         {
             return BlessingOfPandoraConfig.sixthExperience();
         }

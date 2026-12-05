@@ -11,6 +11,9 @@ import net.minecraftforge.fml.event.config.ModConfigEvent;
 public final class BlessingOfPandoraConfig
 {
     public static final ForgeConfigSpec SPEC;
+    public static final String FILE_NAME = "blessingofpandora.toml";
+    public static final String MAID_COMPAT_KEY = "allowMaidCompat";
+    public static final ForgeConfigSpec.BooleanValue ALLOW_MAID_COMPAT;
     public static final ForgeConfigSpec.BooleanValue ENABLE_COMMANDS;
     public static final ForgeConfigSpec.BooleanValue ENABLE_DETAILED_LOGS;
     public static final ForgeConfigSpec.BooleanValue GIVE_STARTING_NECKLACE;
@@ -34,6 +37,7 @@ public final class BlessingOfPandoraConfig
     public static final ForgeConfigSpec.DoubleValue FIFTH_FAILURE_BONUS_PERCENT;
 
     public static final ForgeConfigSpec.IntValue SIXTH_EXPERIENCE;
+    private static final ForgeConfigSpec.BooleanValue SIXTH_EXPERIENCE_DEFAULT_MIGRATED;
 
     public static final ForgeConfigSpec.DoubleValue SEVENTH_BASE_CHANCE_PERCENT;
     public static final ForgeConfigSpec.DoubleValue SEVENTH_CURSE_BONUS_PERCENT;
@@ -48,6 +52,9 @@ public final class BlessingOfPandoraConfig
         GIVE_STARTING_CURSES = builder
                 .comment("首次进入世界是否赠送七个现实诅咒；默认 true，有项链时放入项链，无项链时直接给予玩家；false 时项链为空，两个开关均为 false 时均不赠送。")
                 .define("giveStartingCurses", true);
+        ALLOW_MAID_COMPAT = builder
+                .comment("是否允许车万女仆联动；默认 false。设为 true 并安装车万女仆可启用爱恋和永生不悔·此生难忘。修改后须重启游戏或服务器，多人游戏双方设置须一致；关闭期间已有宝珠与绑定进度保留。")
+                .define(MAID_COMPAT_KEY, false);
         ENABLE_COMMANDS = builder
                 .comment("是否启用 /blessingofpandora 和 /giveblessing 管理员指令；默认 false，修改后需重启。")
                 .define("enableCommands", false);
@@ -114,8 +121,11 @@ public final class BlessingOfPandoraConfig
         builder.comment("现实第六诅咒：碎魂 → 理想第六祝福：安魂")
                 .push("reversal_sixth");
         SIXTH_EXPERIENCE = builder
-                .comment("拥有塑魂效果时需要累计吸收的经验点数（不是经验等级）；默认 2000000。")
-                .defineInRange("experience", 2_000_000, 1, 1_000_000_000);
+                .comment("拥有塑魂效果时需要累计吸收的经验点数；默认 1200000。")
+                .defineInRange("experience", 1_200_000, 1, 1_000_000_000);
+        SIXTH_EXPERIENCE_DEFAULT_MIGRATED = builder
+                .comment("模组自动记录第六诅咒的默认经验是否已升级到 1200000；自定义门槛请修改 experience。")
+                .define("experienceDefaultMigrated", false);
         builder.pop();
 
         builder.comment("现实第七诅咒：咒缚 → 理想第七祝福：解脱")
@@ -144,6 +154,15 @@ public final class BlessingOfPandoraConfig
         if (event.getConfig().getSpec() != SPEC)
         {
             return;
+        }
+        if (event instanceof ModConfigEvent.Loading && !SIXTH_EXPERIENCE_DEFAULT_MIGRATED.get())
+        {
+            if (SIXTH_EXPERIENCE.get() == 2_000_000)
+            {
+                SIXTH_EXPERIENCE.set(SIXTH_EXPERIENCE.getDefault());
+            }
+            SIXTH_EXPERIENCE_DEFAULT_MIGRATED.set(true);
+            SPEC.save();
         }
         if (event instanceof ModConfigEvent.Reloading)
         {

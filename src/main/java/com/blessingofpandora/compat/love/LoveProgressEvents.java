@@ -225,7 +225,7 @@ public final class LoveProgressEvents
     /** At the existing final-health-damage hook, after armor/absorption/blessing protection. */
     public static void recordDamage(LivingEntity target, DamageSource source, float finalAmount)
     {
-        if (target.level().isClientSide || !(finalAmount > 0) || !Float.isFinite(finalAmount)
+        if (!registered || target.level().isClientSide || !(finalAmount > 0) || !Float.isFinite(finalAmount)
                 || !(source.getEntity() instanceof TamableAnimal maid) || !isMaid(maid)
                 || !(maid.getOwner() instanceof ServerPlayer player) || !isWearingBound(player)) return;
         LoveLedger ledger = LoveLedger.get(player.server);
@@ -297,7 +297,7 @@ public final class LoveProgressEvents
     /** Must be called only after LivingEntity.die actually sets its dead flag. */
     public static void recordDeath(LivingEntity maid)
     {
-        if (maid.level().isClientSide || !isMaid(maid) || maid.getServer() == null) return;
+        if (!registered || maid.level().isClientSide || !isMaid(maid) || maid.getServer() == null) return;
         LoveLedger ledger = LoveLedger.get(maid.getServer());
         ledger.recordDeath(maid.getUUID());
         if (maid instanceof TamableAnimal tame && tame.getOwner() instanceof ServerPlayer player) sync(player);

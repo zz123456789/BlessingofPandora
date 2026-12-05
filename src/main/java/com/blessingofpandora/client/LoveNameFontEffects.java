@@ -9,6 +9,7 @@
  */
 package com.blessingofpandora.client;
 
+import com.blessingofpandora.LoveOrbRegistration;
 import com.blessingofpandora.BlessingOfPandora;
 import com.blessingofpandora.LoveNameStyle;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -56,6 +57,7 @@ public final class LoveNameFontEffects
     {
         shader = null;
         LAYOUTS.clear();
+        if (!LoveOrbRegistration.isAvailable()) return;
         try
         {
             event.registerShader(new ShaderInstance(event.getResourceProvider(),
