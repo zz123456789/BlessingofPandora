@@ -5,10 +5,11 @@
 - 第六诅咒「碎魂」反转为「安魂」所需的默认经验由 200 万点降至 120 万点，已有累计经验保留。首次升级时，原配置若为 200 万点会随之调整；其他自定义值保留，升级后也可以手动改回 200 万点。
 - 修复 Forge 1.20.1 中将戴有「碎魂」的潘多拉项链移到另一个项链栏后，已吸收经验被误清零的问题。换栏后可以继续吸收，达到门槛时在项链内完成反转。
 - 打开 JEI 的第六诅咒反转页时，会向服务器刷新当前进度，方便重进世界后直接查看已吸收经验。
-
+- 身上同时有至少 10 种其他状态效果时，会获得「塑魂」。只要条件持续满足，塑魂会在临近结束时自动续期，少于 10 种时消失。已验证与 Sounds 2.2.1 的音效兼容。首次获得塑魂时会响一次，续期不会重复播放，失去后再次获得才会再响。
 
 ## English
 
 - Lowered the default XP needed to reverse the sixth curse, Broken Soul, into Requiem from 2,000,000 to 1,200,000 points. Stored progress carries over. On the first upgrade, a configured target of 2,000,000 switches to the new default. Other custom values are preserved, and you can set the target back to 2,000,000 afterward.
 - On Forge 1.20.1, moving a worn Pandora Necklace with Broken Soul to another necklace slot now preserves absorbed XP. The curse continues absorbing XP and reverses inside the necklace when it reaches the target.
 - Opening the sixth curse’s reversal page in JEI now requests current progress from the server, including after rejoining a world.
+- Soul Sculpting activates while you have at least 10 other distinct status effects. It renews shortly before it expires and wears off if the count drops below 10. Compatibility with Sounds 2.2.1 has been verified. The effect sound plays when you gain Soul Sculpting and stays quiet during renewals. It plays again if you lose the effect and regain it.
