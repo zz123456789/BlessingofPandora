@@ -6,8 +6,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 
 import java.math.BigDecimal;
+import java.math.MathContext;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicReferenceArray;
 
 public final class ReversalDescriptions
 {
@@ -15,6 +17,13 @@ public final class ReversalDescriptions
     private static final ChatFormatting LIVE_COLOR = ChatFormatting.AQUA;
     private static final ChatFormatting SOUL_ACQUISITION_COLOR =
             ChatFormatting.AQUA;
+    // HUD and JEI may request the same number every frame. Cache only plain text,
+    // so a language or resource reload never leaves a stale translated component.
+    private static final AtomicReferenceArray<ChanceText> LAST_CHANCES =
+            new AtomicReferenceArray<>(BlessingDefinitions.values().length);
+    private static final BigDecimal HUNDRED = BigDecimal.valueOf(100);
+    private static final MathContext SHORT_DECIMAL = new MathContext(12);
+    private record ChanceText(double base, double bonus, long count, String text) {}
 
     private ReversalDescriptions()
     {
@@ -103,11 +112,51 @@ public final class ReversalDescriptions
 
     public static Component liveLiberationStep(long curseCount, double chancePercent, boolean heldPreview)
     {
+        // Older callers pass a computed double without the original configuration values.
+        // Prefer a short decimal only if it is at most one floating-point step away.
+        BigDecimal decimal = BigDecimal.valueOf(chancePercent);
+        BigDecimal shortValue = decimal.round(SHORT_DECIMAL);
+        if (shortValue.signum() > 0 && shortValue.compareTo(HUNDRED) < 0
+                && Math.abs(chancePercent - shortValue.doubleValue()) <= Math.ulp(chancePercent))
+        {
+            decimal = shortValue;
+        }
+        return liveLiberationStep(curseCount, decimal.stripTrailingZeros().toPlainString(), heldPreview);
+    }
+
+    public static Component liveLiberationStep(long curseCount, ReversalSettings settings, boolean heldPreview)
+    {
+        return liveLiberationStep(curseCount, formatSeventhChance(
+                settings.seventhBaseChancePercent(), settings.seventhCurseBonusPercent(), curseCount), heldPreview);
+    }
+
+    static String formatSeventhChance(double base, double bonus, long count)
+    {
+        return formatChance(BlessingDefinitions.LIBERATION, base, bonus, count);
+    }
+
+    private static String formatChance(BlessingDefinitions definition, double base, double bonus, long count)
+    {
+        int index = definition.ordinal();
+        ChanceText cached = LAST_CHANCES.get(index);
+        if (cached != null && cached.base == base && cached.bonus == bonus && cached.count == count)
+            return cached.text;
+
+        // Calculate in the same decimal units as the config file, including the integral counter.
+        String text = BigDecimal.valueOf(base)
+                .add(BigDecimal.valueOf(bonus).multiply(BigDecimal.valueOf(count)))
+                .min(HUNDRED).stripTrailingZeros().toPlainString();
+        LAST_CHANCES.set(index, new ChanceText(base, bonus, count, text));
+        return text;
+    }
+
+    private static Component liveLiberationStep(long curseCount, String chancePercent, boolean heldPreview)
+    {
         return Component.translatable(
                 heldPreview ? "jei.blessingofpandora.reversal_liberation.held_preview"
                         : "jei.blessingofpandora.reversal_liberation.live",
                 liveValue(formatNumber(curseCount)),
-                liveValue(formatNumber(chancePercent)));
+                liveValue(chancePercent));
     }
 
     public static Component liveRequiemStep(long absorbedExperience)
@@ -162,7 +211,7 @@ public final class ReversalDescriptions
     {
         boolean first = definition == BlessingDefinitions.FREEDOM;
         String mob = first ? settings.firstMob() : settings.fifthMob();
-        double chance = KillReversalProgress.chancePercent(
+        String chance = formatChance(definition,
                 first ? settings.firstBaseChancePercent() : settings.fifthBaseChancePercent(),
                 first ? settings.firstFailureBonusPercent() : settings.fifthFailureBonusPercent(),
                 ClientReversalPermission.killFailures(definition));
@@ -170,7 +219,7 @@ public final class ReversalDescriptions
                 key(definition, "step_2"),
                 ReversalConfigUtil.isAny(mob) ? anyEntity()
                         : configName(ReversalConfigUtil.displayEntityName(mob)),
-                liveValue(formatNumber(chance)));
+                liveValue(chance));
     }
 
     private static Component killChanceRuleStep(BlessingDefinitions definition, ReversalSettings settings)

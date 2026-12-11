@@ -62,12 +62,7 @@ public final class ReversalLiveData
 
     static Component liveLiberationStep(long curseCount, boolean heldPreview)
     {
-        ReversalSettings settings = ReversalSettings.display();
-        // A chance above 100% always succeeds on the server, even with large configured bonuses.
-        double chancePercent = Math.min(100.0, settings.seventhBaseChancePercent()
-                + curseCount * settings.seventhCurseBonusPercent());
-        return ReversalDescriptions.liveLiberationStep(
-                curseCount, chancePercent, heldPreview);
+        return ReversalDescriptions.liveLiberationStep(curseCount, ReversalSettings.display(), heldPreview);
     }
 
     public static Component liveRequiemStep()

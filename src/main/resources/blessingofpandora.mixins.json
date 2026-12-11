@@ -23,6 +23,7 @@
     "LoveMaidGomokuStateMixin",
     "BlessingCuriosEntitySlotsMixin",
     "PandoraInheritedStackHandlerMixin",
+    "PandoraCurioLayoutMixin",
     "ItemStackRarityMixin",
     "ItemStackBlessingNameMixin",
     "EnchantmentCompatibilityMixin",

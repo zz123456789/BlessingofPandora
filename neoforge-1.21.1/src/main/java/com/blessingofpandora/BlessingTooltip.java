@@ -61,12 +61,9 @@ public final class BlessingTooltip
                 event.getToolTip().add(Component.translatable(
                                 "item.blessingofpandora.effect.prudence_soul_sculpting")
                         .withStyle(ChatFormatting.GRAY));
-                event.getToolTip().add(
-                        ReversalDescriptions.soulSculptingAcquisitionStep());
             }
             if (isCurseItem(stack))
             {
-                addKillReversalTooltip(event.getToolTip(), stack);
                 addSneakRightClickTooltip(event.getToolTip());
             }
             return;
@@ -117,27 +114,7 @@ public final class BlessingTooltip
             case LIBERATION -> addLiberation(tooltip);
         }
         addBlue(tooltip, "item.blessingofpandora.effect.spell_tolerance");
-        addKillReversalTooltip(tooltip, stack);
         addSneakRightClickTooltip(tooltip);
-    }
-
-    private static void addKillReversalTooltip(List<Component> tooltip, ItemStack stack)
-    {
-        for (BlessingDefinitions definition : DEFINITIONS)
-        {
-            if (definition != BlessingDefinitions.FREEDOM
-                    && definition != BlessingDefinitions.FEARLESSNESS) continue;
-            Item curse = definition.curseItem();
-            if (curse != null && stack.is(curse))
-            {
-                tooltip.add(ReversalDescriptions.title(definition).copy().withStyle(ChatFormatting.GOLD));
-                for (Component step : ReversalDescriptions.steps(definition))
-                {
-                    tooltip.add(step.copy().withStyle(ChatFormatting.GRAY));
-                }
-                return;
-            }
-        }
     }
 
     private static boolean isCurseItem(ItemStack stack)

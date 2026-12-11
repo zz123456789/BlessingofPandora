@@ -1,0 +1,19 @@
+# 1.7.8
+
+## 中文
+
+- 七个现实诅咒和对应祝福的物品描述统一显示「潜行+右键查看反转方式」，保留原有的佩戴效果说明。手持珠子潜行右键即可查看完整条件，安装 JEI 后也可以打开对应的反转页。
+- 第一、第五诅咒的当前击杀转化概率，以及第六诅咒「碎魂」所需的「塑魂」如何获得，都保留在反转 HUD 和 JEI 中。反转条件和概率没有改动。
+- 修复 Forge 开发客户端中手持部分珠子潜行右键时，反转 HUD 无法打开的问题。
+- Forge 版修复了佩戴中的潘多拉项链或手环换栏后，内含祝福及其提供的额外饰品栏位失效的问题。
+- NeoForge 版修复了在砂轮上提取潘多拉诅咒后，原装备无法再次通过附魔台或铁砧附魔的问题。提取时仍会清除原有附魔和修复惩罚。
+- 反转 HUD 和 JEI 按配置的小数精度显示第一、第五和第七诅咒的概率。例如，基础概率 0.1%、失败递增 0.2 个百分点时，首次失败后显示 0.3%。第七诅咒默认有一个诅咒附魔时显示 0.0006%。
+
+## English
+
+- All seven Reality Curses and their blessings now show “Sneak + Right-click to view reversal methods” in their tooltips. Worn effects remain visible. Hold the item and sneak-right-click for the full requirements, or open its reversal page in JEI if installed.
+- The reversal HUD and JEI still show your current chance to reverse the first and fifth curses on a kill. They also explain how to gain Soul Sculpting for the sixth curse, Broken Soul. Reversal requirements and chances are unchanged.
+- Fixed an issue in the Forge development client where sneak-right-clicking with certain beads failed to open the reversal HUD.
+- On Forge, moving an equipped Pandora Necklace or Bracelet to another slot no longer causes its blessings or their extra accessory slots to stop working.
+- On NeoForge, equipment can be enchanted again at an enchanting table or an anvil after extracting Pandora Curse at a grindstone. Extraction still clears existing enchantments and the prior work penalty.
+- The reversal HUD and JEI now use the configured decimal precision for the first, fifth and seventh curses. A 0.1% base chance plus 0.2 percentage points after one failed kill displays as 0.3%. The seventh curse shows 0.0006% with one curse enchantment under the default settings.

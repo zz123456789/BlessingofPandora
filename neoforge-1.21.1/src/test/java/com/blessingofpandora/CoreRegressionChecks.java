@@ -16,6 +16,7 @@ public final class CoreRegressionChecks
         configAndRewardDefinitionChecks();
         benefitChecks();
         requiemAndLiberationChecks();
+        seventhChanceTextChecks();
         BenefitOptimizationChecks.main(args);
         long accumulated = 0;
         for (int level = 0; level <= 10_000; level++)
@@ -88,6 +89,21 @@ public final class CoreRegressionChecks
         check(KillReversalProgress.chancePercent(0, 0, Long.MAX_VALUE) == 0, "zero probabilities remain disabled");
         check(KillReversalProgress.chancePercent(20, 10, Long.MAX_VALUE) == 100, "large counters cap without overflow");
         check(KillReversalProgress.chancePercent(100, 0, 0) == 100, "certain base chance");
+    }
+
+    private static void seventhChanceTextChecks()
+    {
+        int[] counts = {0, 1, 8, 9, 13, 22};
+        String[] expected = {"0.0001", "0.0006", "0.0041", "0.0046", "0.0066", "0.0111"};
+        for (int i = 0; i < counts.length; i++)
+            check(ReversalDescriptions.formatSeventhChance(0.0001, 0.0005, counts[i]).equals(expected[i]), "default seventh chance " + counts[i]);
+        check(ReversalDescriptions.formatSeventhChance(0, 0, 32).equals("0"), "disabled seventh chance");
+        check(ReversalDescriptions.formatSeventhChance(99.75, 0.125, 2).equals("100"), "exactly certain seventh chance");
+        check(ReversalDescriptions.formatSeventhChance(99.75, 0.125, Long.MAX_VALUE).equals("100"), "capped seventh chance");
+        check(ReversalDescriptions.formatSeventhChance(1e-17, 2e-18, 1).equals("0.000000000000000012"), "tiny configured chances");
+        check(ReversalDescriptions.formatSeventhChance(0.1234567890123456, 1e-17, 1).equals("0.12345678901234561"), "custom decimal precision");
+        check(ReversalDescriptions.formatSeventhChance(0.0001, 0, 1).equals("0.0001"), "settings change invalidates bonus");
+        check(ReversalDescriptions.formatSeventhChance(0.004, 0, 1).equals("0.004"), "settings change invalidates base");
     }
 
     private static void requiemAndLiberationChecks()

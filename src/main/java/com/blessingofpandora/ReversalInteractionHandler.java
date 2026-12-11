@@ -5,11 +5,9 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.DistExecutor;
 
 @Mod.EventBusSubscriber(modid = BlessingOfPandora.MODID)
 public final class ReversalInteractionHandler
@@ -33,8 +31,7 @@ public final class ReversalInteractionHandler
         {
             if (event.getEntity().level().isClientSide)
             {
-                DistExecutor.safeRunWhenOn(
-                        Dist.CLIENT, () -> ReversalHudClient::openGlobal);
+                ReversalHudClient.openGlobal();
             }
             handled = true;
         }
@@ -45,9 +42,7 @@ public final class ReversalInteractionHandler
             {
                 if (event.getEntity().level().isClientSide)
                 {
-                    DistExecutor.safeRunWhenOn(
-                            Dist.CLIENT,
-                            () -> () -> ReversalHudClient.openPermission(definition, event.getHand()));
+                    ReversalHudClient.openPermission(definition, event.getHand());
                 }
                 handled = true;
             }
