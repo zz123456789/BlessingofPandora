@@ -77,7 +77,7 @@ public class LoveHudScreen extends Screen
     protected UUID viewerId() { return viewer.get(); }
     @Override protected void init()
     {
-        speedLimit = addRenderableWidget(new MovementSpeedLimitButton());
+        speedLimit = addRenderableWidget(new MovementSpeedLimitButton(HudButtonStyle.LOVE));
         dirty = true;
         if (!requested) { requested = true; LoveProgressClient.requestFresh(); }
     }
@@ -149,9 +149,11 @@ public class LoveHudScreen extends Screen
         powersLabel = language.getVisualOrder(font.substrByWidth(tr("tab.powers"), Math.max(1, tabWidth - 8)));
         conditionsLabel = language.getVisualOrder(font.substrByWidth(tr("tab.conditions"), Math.max(1, tabWidth - 8)));
         var footerArea = geometry.footer();
-        speedLimit.place(font, footerArea.right(), footerArea.y() - 4, footerArea.width());
-        footer = language.getVisualOrder(font.substrByWidth(tr("footer"),
-                Math.max(0, speedLimit.getX() - footerArea.x() - 5)));
+        speedLimit.place(font, footerArea.right(), footerArea.y() - 4, footerArea.width(), 76);
+        int hintWidth = Math.max(0, speedLimit.statusLeft() - footerArea.x() - 5);
+        Component hint = tr("footer");
+        footer = language.getVisualOrder(font.substrByWidth(
+                font.width(hint) <= hintWidth ? hint : tr("footer.short"), hintWidth));
 
         ArrayList<Card> prepared = new ArrayList<>();
         String intro = (evolved ? tr("intro.eternal") : tr("intro.love")).getString();

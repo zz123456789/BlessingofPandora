@@ -1,0 +1,13 @@
+# 1.7.8fix
+
+## 中文
+
+- 反转总览和七个诅咒的详情页新增当前状态提示。绿色「允许」、红色「禁止」表示自动反转的当前状态，按钮显示「改为禁止」或「改为允许」。
+- 第六诅咒在反转 HUD 和 JEI 中也会显示当前佩戴的「碎魂」或「安魂」，并保留实时经验进度。未佩戴时统一显示「当前未佩戴」。
+- 「强壮 · 移速上限」按钮改用所在 HUD 的配色和边框，开关状态显示在按钮左侧。移速上限仍为基础移速的 150%。
+
+## English
+
+- The reversal overview and all seven detail pages now show the current automatic reversal setting above each button. Allowed appears in green and Blocked in red. The button shows the action you can take.
+- The reversal HUD and JEI now show whether you wear Broken Soul, Requiem, or neither. Absorbed XP stays visible while either item is equipped.
+- The Strength speed cap button now matches each HUD and shows the current setting on its left. The cap remains at 150% of base walking speed.

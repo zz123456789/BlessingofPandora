@@ -69,17 +69,31 @@ public final class ReversalLiveData
         return ReversalDescriptions.liveLiberationStep(curseCount, ReversalSettings.display(), heldPreview);
     }
 
-    public static Component liveRequiemStep()
+    // Read the worn form and its XP from the same server update, even while a
+    // necklace move is still being applied to the client inventory.
+    private static int requiemWornState()
     {
-        if (ClientReversalPermission.sixthCurseState()
-                == SixthCurseProgress.NOT_WEARING)
+        return switch (ClientReversalPermission.sixthCurseState())
         {
-            return ReversalDescriptions.liveRequiemNotWearing()
-                    .copy()
-                    .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
+            case SixthCurseProgress.WEARING_CURSE -> WEARING_CURSE;
+            case SixthCurseProgress.WEARING_COMPLETED_BLESSING,
+                    SixthCurseProgress.WEARING_BLESSING -> WEARING_BLESSING;
+            default -> NOT_WORN;
+        };
+    }
+
+    /** Optional extra progress, separate from the worn item shared by every row. */
+    public static Component liveProgressStep(BlessingDefinitions definition, InteractionHand inspectedHand)
+    {
+        if (definition == BlessingDefinitions.LIBERATION)
+        {
+            return liveLiberationStep(inspectedHand);
         }
-        return ReversalDescriptions.liveRequiemStep(
-                ClientReversalPermission.sixthAbsorbedExperience());
+        if (definition == BlessingDefinitions.REQUIEM && requiemWornState() != NOT_WORN)
+        {
+            return ReversalDescriptions.liveRequiemStep(ClientReversalPermission.sixthAbsorbedExperience());
+        }
+        return null;
     }
 
     public static Component liveStateStep(BlessingDefinitions definition)
@@ -90,7 +104,7 @@ public final class ReversalLiveData
             return Component.empty();
         }
 
-        int state = wornState(definition);
+        int state = definition == BlessingDefinitions.REQUIEM ? requiemWornState() : wornState(definition);
         Item curse = definition.curseItem();
         if (curse == null)
         {
@@ -117,9 +131,9 @@ public final class ReversalLiveData
                 .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
     }
 
-    public static Component appendLiveState(
-            Component base, BlessingDefinitions definition)
+    static Component condition(BlessingDefinitions definition, InteractionHand inspectedHand)
     {
+        Component base = ReversalDescriptions.condition(definition, liveProgressStep(definition, inspectedHand));
         Component state = liveStateStep(definition);
         if (state.getString().isEmpty())
         {

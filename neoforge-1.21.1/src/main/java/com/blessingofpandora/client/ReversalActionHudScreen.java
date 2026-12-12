@@ -1,7 +1,6 @@
 package com.blessingofpandora.client;
 
 import com.blessingofpandora.BlessingDefinitions;
-import com.blessingofpandora.ReversalDescriptions;
 import com.blessingofpandora.ReversalAuthorization;
 import com.blessingofpandora.BlessingOwners;
 import com.blessingofpandora.network.BlessingNetwork;
@@ -26,23 +25,7 @@ public class ReversalActionHudScreen extends ReversalHudScreenBase
     @Override
     protected Component condition(int index)
     {
-        BlessingDefinitions definition = definitions[index];
-        Component base;
-        if (definition == BlessingDefinitions.REQUIEM)
-        {
-            return ReversalDescriptions.condition(
-                    definition, ReversalLiveData.liveRequiemStep());
-        }
-        else if (definition == BlessingDefinitions.LIBERATION)
-        {
-            base = ReversalDescriptions.condition(
-                    definition, ReversalLiveData.liveLiberationStep());
-        }
-        else
-        {
-            base = ReversalDescriptions.condition(definition);
-        }
-        return ReversalLiveData.appendLiveState(base, definition);
+        return ReversalLiveData.condition(definitions[index], null);
     }
 
     @Override

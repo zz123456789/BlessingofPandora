@@ -1,6 +1,6 @@
 # Minecraft 1.21.1 / NeoForge
 
-This is the separate NeoForge development line for Blessing of Pandora 1.7.8.
+This is the separate NeoForge development line for Blessing of Pandora 1.7.8fix.
 The parent project remains the Minecraft 1.20.1 Forge edition.
 
 ## Build
@@ -25,7 +25,7 @@ For another location, pass the same folder to both commands:
 ./gradlew.bat build -PdependencyDirectory='D:/mod-dependencies'
 ```
 
-The output is `build/libs/blessingofpandora-neoforge-1.21.1-1.7.8.jar`.
+The output is `build/libs/blessingofpandora-neoforge-1.21.1-1.7.8fix.jar`.
 Install it in a Minecraft **1.21.1 NeoForge** instance with the required mods below.
 The Forge 1.20.1 and NeoForge 1.21.1 editions are separate artifacts.
 

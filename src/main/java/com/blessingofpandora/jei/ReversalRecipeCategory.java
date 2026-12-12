@@ -112,14 +112,10 @@ public final class ReversalRecipeCategory implements IRecipeCategory<BlessingDef
         {
             description.append("\n").append(step);
         }
-        Component live = definition == BlessingDefinitions.REQUIEM
-                ? ReversalLiveData.liveRequiemStep()
-                : ReversalLiveData.liveStateStep(definition);
-        if (!live.getString().isEmpty()) description.append("\n").append(live);
-        if (definition == BlessingDefinitions.LIBERATION)
-        {
-            description.append("\n").append(ReversalLiveData.liveLiberationStep());
-        }
+        Component state = ReversalLiveData.liveStateStep(definition);
+        Component progress = ReversalLiveData.liveProgressStep(definition, null);
+        if (!state.getString().isEmpty()) description.append("\n").append(state);
+        if (progress != null) description.append("\n").append(progress);
         return description.append("\n").append(ReversalDescriptions.result(definition));
     }
 
@@ -199,20 +195,20 @@ public final class ReversalRecipeCategory implements IRecipeCategory<BlessingDef
                         note ? "" : number++ + ".", note ? Tone.NOTE : Tone.BODY, false) + 3;
             }
 
-            Component live = definition == BlessingDefinitions.REQUIEM
-                    ? ReversalLiveData.liveRequiemStep() : ReversalLiveData.liveStateStep(definition);
-            if (!live.getString().isEmpty() || definition == BlessingDefinitions.LIBERATION)
+            Component state = ReversalLiveData.liveStateStep(definition);
+            Component progress = ReversalLiveData.liveProgressStep(definition, null);
+            boolean hasState = !state.getString().isEmpty();
+            if (hasState || progress != null)
             {
                 y = addParagraph(lines, font, Component.translatable("jei.blessingofpandora.reversal.state"),
                         PADDING, y + 5, "", Tone.HEADING, true) + 2;
-                if (!live.getString().isEmpty())
+                if (hasState)
                 {
-                    y = addParagraph(lines, font, live, PADDING, y, "", Tone.BODY, false) + 3;
+                    y = addParagraph(lines, font, state, PADDING, y, "", Tone.BODY, false) + 3;
                 }
-                if (definition == BlessingDefinitions.LIBERATION)
+                if (progress != null)
                 {
-                    y = addParagraph(lines, font, ReversalLiveData.liveLiberationStep(),
-                            PADDING, y, "", Tone.BODY, false) + 3;
+                    y = addParagraph(lines, font, progress, PADDING, y, "", Tone.BODY, false) + 3;
                 }
             }
             addParagraph(lines, font, ReversalDescriptions.result(definition),

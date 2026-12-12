@@ -19,8 +19,9 @@ import java.util.List;
 public abstract class ReversalHudScreenBase extends Screen
 {
     private static final int MAX_PANEL_WIDTH = 560;
-    private static final int MAX_PANEL_HEIGHT = 392;
-    private static final int BUTTON_HEIGHT = 16;
+    private static final int MAX_PANEL_HEIGHT = 396;
+    private static final int BUTTON_HEIGHT = HudButtonStyle.HEIGHT;
+    private static final int STATUS_HEIGHT = 13;
     private static final int TITLE_Y = 12;
     private static final int CONTENT_TOP_OFFSET = 30;
     private static final int CONTENT_BOTTOM_OFFSET = 29;
@@ -30,7 +31,8 @@ public abstract class ReversalHudScreenBase extends Screen
     private final ItemStack[] icons;
     private final Component[] rowTitles;
     private final List<ReversalTextLayoutCache<FormattedCharSequence>> conditionLayouts;
-    private long iconResourceRevision = -1;
+    private long layoutResourceRevision = -1;
+    private int cachedMinimumButtonWidth;
     private int scrollOffset;
 
     protected ReversalHudScreenBase(
@@ -53,6 +55,11 @@ public abstract class ReversalHudScreenBase extends Screen
 
     protected abstract Component buttonLabel(int index);
 
+    /** Only permission controls have a separate, non-clickable state line. */
+    protected Component buttonStatus(int index) { return null; }
+
+    protected int minimumButtonWidth() { return 0; }
+
     protected abstract boolean buttonEnabled(int index);
 
     protected abstract void onButtonPressed(int index);
@@ -62,9 +69,9 @@ public abstract class ReversalHudScreenBase extends Screen
     {
         scrollOffset = 0;
         Layout layout = layout();
-        MovementSpeedLimitButton speedLimit = addRenderableWidget(new MovementSpeedLimitButton());
+        MovementSpeedLimitButton speedLimit = addRenderableWidget(new MovementSpeedLimitButton(HudButtonStyle.PANDORA));
         speedLimit.place(font, layout.panelX + layout.panelWidth - 10,
-                layout.panelY + layout.panelHeight - 23, Math.max(1, layout.panelWidth - 20));
+                layout.panelY + layout.panelHeight - 22, Math.max(1, layout.panelWidth - 20), layout.buttonWidth);
     }
 
     @Override
@@ -262,67 +269,15 @@ public abstract class ReversalHudScreenBase extends Screen
         }
 
         int buttonY = row.buttonY();
-        drawButton(
-                graphics,
-                row,
-                layout.buttonWidth,
-                buttonY,
+        if (row.status != null)
+        {
+            graphics.drawCenteredString(font, row.status,
+                    row.buttonX + row.buttonWidth / 2, buttonY - STATUS_HEIGHT, 0xFFCBD9E6);
+        }
+        HudButtonStyle.PANDORA.draw(graphics, font, row.buttonX, buttonY, row.buttonWidth,
+                row.buttonLabel, row.buttonEnabled,
                 mouseY >= layout.contentTop && mouseY < layout.contentBottom
                         && row.containsButton(mouseX, mouseY));
-    }
-
-    private void drawButton(
-            GuiGraphics graphics,
-            Row row,
-            int buttonWidth,
-            int buttonY,
-            boolean hovered)
-    {
-        int left = row.buttonX;
-        int right = left + buttonWidth;
-        int bottom = buttonY + BUTTON_HEIGHT;
-        boolean enabled = row.buttonEnabled;
-
-        graphics.fill(
-                left - 1, buttonY - 1,
-                right + 1, bottom + 1,
-                enabled ? 0xFF101820 : 0xFF0A0D10);
-        graphics.fill(
-                left, buttonY,
-                right, bottom,
-                enabled ? 0xFFD9A441 : 0xFF3A4046);
-        graphics.fill(
-                left + 1, buttonY + 1,
-                right - 1, bottom - 1,
-                enabled
-                        ? (hovered ? 0xFF3A556A : 0xFF223546)
-                        : 0xFF25282C);
-
-        if (enabled)
-        {
-            graphics.fill(
-                    left + 2, buttonY + 2,
-                    right - 2, buttonY + 3,
-                    hovered ? 0xFF587387 : 0xFF4C657A);
-            graphics.fill(
-                    left + 2, bottom - 3,
-                    right - 2, bottom - 2,
-                    0xFF18242D);
-            graphics.fill(
-                    left + 2, buttonY + 2,
-                    left + 3, bottom - 2,
-                    0xFF8F6B2F);
-        }
-
-        int textColor = enabled
-                ? (hovered ? 0xFFFFFFE6 : 0xFFFFE5A8)
-                : 0xFF7A8288;
-        graphics.drawCenteredString(
-                this.font,
-                row.buttonLabel,
-                left + buttonWidth / 2,
-                buttonY + (BUTTON_HEIGHT - 8) / 2,
-                textColor);
     }
 
     private void drawScrollbar(GuiGraphics graphics, Layout layout)
@@ -358,10 +313,11 @@ public abstract class ReversalHudScreenBase extends Screen
     private Layout layout()
     {
         long resourceRevision = ReversalUiResources.revision();
-        if (iconResourceRevision != resourceRevision)
+        if (layoutResourceRevision != resourceRevision)
         {
             Arrays.fill(icons, null);
-            iconResourceRevision = resourceRevision;
+            cachedMinimumButtonWidth = minimumButtonWidth();
+            layoutResourceRevision = resourceRevision;
         }
         int horizontalMargin = Math.max(
                 4, Math.min(18, this.width / 36));
@@ -379,6 +335,7 @@ public abstract class ReversalHudScreenBase extends Screen
         int buttonWidth = panelWidth < 260
                 ? Math.max(50, panelWidth / 4)
                 : Math.min(86, Math.max(66, panelWidth / 6));
+        buttonWidth = Math.max(buttonWidth, cachedMinimumButtonWidth);
         int buttonX = panelX + panelWidth - buttonWidth - 10;
         int textMaxWidth = Math.max(
                 1, buttonX - textX - 8);
@@ -400,17 +357,19 @@ public abstract class ReversalHudScreenBase extends Screen
             int conditionHeight = Math.max(8, lines.size() * 9);
             int height = Math.max(34, 16 + conditionHeight);
             rowHeightHint = Math.max(rowHeightHint, height);
+            Component status = buttonStatus(i);
             rows.add(new Row(
                     i,
                     rowTop,
                     height,
                     lines,
+                    status,
                     buttonLabel(i),
                     buttonEnabled(i),
                     buttonX,
                     buttonWidth,
                     contentTop,
-                    buttonYWithin(height)));
+                    buttonYWithin(height, status != null)));
             rowTop += height + 4;
         }
 
@@ -439,9 +398,10 @@ public abstract class ReversalHudScreenBase extends Screen
         return icon;
     }
 
-    private int buttonYWithin(int rowHeight)
+    private int buttonYWithin(int rowHeight, boolean hasStatus)
     {
-        return Math.max(0, (rowHeight - BUTTON_HEIGHT) / 2);
+        int aboveButton = hasStatus ? STATUS_HEIGHT : 0;
+        return aboveButton + Math.max(0, (rowHeight - BUTTON_HEIGHT - aboveButton) / 2);
     }
 
     private final class Layout
@@ -494,6 +454,7 @@ public abstract class ReversalHudScreenBase extends Screen
         private final int top;
         private final int height;
         private final List<FormattedCharSequence> conditionLines;
+        private final Component status;
         private final Component buttonLabel;
         private final boolean buttonEnabled;
         private final int buttonX;
@@ -504,7 +465,7 @@ public abstract class ReversalHudScreenBase extends Screen
         private Row(
                 int index, int top, int height,
                 List<FormattedCharSequence> conditionLines,
-                Component buttonLabel, boolean buttonEnabled,
+                Component status, Component buttonLabel, boolean buttonEnabled,
                 int buttonX, int buttonWidth,
                 int contentTop, int buttonYWithin)
         {
@@ -512,6 +473,7 @@ public abstract class ReversalHudScreenBase extends Screen
             this.top = top;
             this.height = height;
             this.conditionLines = conditionLines;
+            this.status = status;
             this.buttonLabel = buttonLabel;
             this.buttonEnabled = buttonEnabled;
             this.buttonX = buttonX;
