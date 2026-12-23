@@ -89,9 +89,11 @@ public final class ReversalLiveData
         {
             return liveLiberationStep(inspectedHand);
         }
-        if (definition == BlessingDefinitions.REQUIEM && requiemWornState() != NOT_WORN)
+        if (definition == BlessingDefinitions.REQUIEM)
         {
-            return ReversalDescriptions.liveRequiemStep(ClientReversalPermission.sixthAbsorbedExperience());
+            long absorbed = ClientReversalPermission.sixthAbsorbedExperience();
+            if (absorbed > 0 || requiemWornState() != NOT_WORN)
+                return ReversalDescriptions.liveRequiemStep(absorbed);
         }
         return null;
     }

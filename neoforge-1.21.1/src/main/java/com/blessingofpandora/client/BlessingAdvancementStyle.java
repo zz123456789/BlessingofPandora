@@ -21,7 +21,8 @@ public final class BlessingAdvancementStyle
     {
         if (advancement == null || !"blessingofpandora".equals(advancement.id().getNamespace())) return false;
         String path = advancement.id().getPath();
-        return path.equals("root") || path.startsWith("reversal/");
+        return path.equals("root") || path.startsWith("reversal/")
+                || path.equals("bracelet/prologue") || path.equals("bracelet/epilogue");
     }
 
     /** Preserves the original advance width and toast opacity while moving each glyph gently. */

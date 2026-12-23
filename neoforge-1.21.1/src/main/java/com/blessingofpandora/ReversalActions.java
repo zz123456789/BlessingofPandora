@@ -36,6 +36,8 @@ public final class ReversalActions
 
         return EquippedPandora.visitMutable(player, (handler, index, stack) -> {
             if (stack.is(curse) && !BlessingNbt.isBlessing(stack)) {
+                // The player may have worn Spellbound before equipping the rest of the set.
+                PandoraProgress.grantPrologueIfNeeded(player);
                 ItemStack blessingStack = stack.copy();
                 BlessingNbt.convertToBlessing(
                         blessingStack, definition, player.getUUID());

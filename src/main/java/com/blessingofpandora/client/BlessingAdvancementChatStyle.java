@@ -21,7 +21,8 @@ public final class BlessingAdvancementChatStyle
     private static final Set<String> TITLES = Set.of(
             PREFIX + "root.title", PREFIX + "freedom.title", PREFIX + "infinity.title",
             PREFIX + "spirit.title", PREFIX + "strength.title", PREFIX + "fearlessness.title",
-            PREFIX + "requiem.title", PREFIX + "liberation.title");
+            PREFIX + "requiem.title", PREFIX + "liberation.title",
+            PREFIX + "prologue.title", PREFIX + "epilogue.title");
     private static final int MAX_CACHED_LINES = 256;
     private final Map<FormattedCharSequence, List<Run>> lines = new LinkedHashMap<>(32, 0.75F, true);
     private long resourceRevision = Long.MIN_VALUE;

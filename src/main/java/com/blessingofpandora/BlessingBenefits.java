@@ -21,7 +21,6 @@ import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.registries.ForgeRegistries;
 import top.theillusivec4.curios.api.CuriosApi;
 
 import java.util.EnumSet;
@@ -41,11 +40,14 @@ public final class BlessingBenefits
     // A transient zero modifier also synchronizes the filter to the movement-controlling client.
     public static final UUID IGNORE_SLOWNESS = UUID.fromString("b1e55b1e-1600-4000-8000-000000000006");
     public static final String SPIRIT_FED_TICKS = "blessingofpandora:spirit_fed_ticks";
-    private static final ResourceLocation REALITY = ResourceLocation.parse("curseofpandora:reality_index");
     private static final TagKey<DamageType> NO_SCALE = TagKey.create(
             Registries.DAMAGE_TYPE, ResourceLocation.parse("l2damagetracker:no_scale"));
     private static final Map<LivingEntity, State> STATES = new WeakHashMap<>();
     private static final BlessingDefinitions[] DEFINITIONS = BlessingDefinitions.values();
+    private static final int ALL = (1 << DEFINITIONS.length) - 1;
+    private static final int REQUIEM = 1 << BlessingDefinitions.REQUIEM.ordinal();
+    private static final int OFFENSE = REQUIEM | (1 << BlessingDefinitions.FEARLESSNESS.ordinal());
+    private static final int LIBERATION = 1 << BlessingDefinitions.LIBERATION.ordinal();
 
     private static final class State
     {
@@ -58,7 +60,7 @@ public final class BlessingBenefits
     /** Called only outside Curios attribute/capability callbacks to avoid recursive inventory updates. */
     public static EnumSet<BlessingDefinitions> equipped(LivingEntity wearer)
     {
-        int mask = equippedMask(wearer, false);
+        int mask = equippedMask(wearer, ALL, false);
         EnumSet<BlessingDefinitions> active = EnumSet.noneOf(BlessingDefinitions.class);
         for (BlessingDefinitions definition : DEFINITIONS)
         {
@@ -67,36 +69,37 @@ public final class BlessingBenefits
         return active;
     }
 
-    private static int equippedMask(LivingEntity wearer, boolean updateSlots)
+    private static int equippedMask(LivingEntity wearer, int wanted, boolean updateSlots)
+    {
+        return equippedMask(wearer, wanted, updateSlots, null);
+    }
+
+    private static int equippedMask(LivingEntity wearer, int wanted, boolean updateSlots,
+                                    java.util.List<ItemStack> damageEquipment)
     {
         if (!wearer.isAlive()) return 0;
-        int shared = com.blessingofpandora.compat.love.LoveSharing.blessingMask(wearer);
         var inventory = CuriosApi.getCuriosInventory(wearer).orElse(null);
-        if (inventory == null) return shared;
-        // Seven fixed blessing kinds fit in one primitive; avoid a temporary set on each tick/hit.
-        // Continue reading every slot: Pandora's inherited handlers can update during these reads.
-        int active = shared;
-        int[] slots = updateSlots ? BlessingSlots.newCounts() : null;
+        if (inventory == null) return 0;
+        int active = 0;
         for (var handler : inventory.getCurios().values())
         {
             var stacks = handler.getStacks();
-            // Pandora exposes contained charms through its inherited Curios slots.
             for (int i = 0; i < stacks.getSlots(); i++)
             {
+                // Always read the slot. Curios and inherited holders may update on access.
                 ItemStack stack = stacks.getStackInSlot(i);
-                BlessingDefinitions definition = BlessingNbt.getUsableBlessing(stack, wearer);
-                if (definition != null)
-                {
-                    active |= 1 << definition.ordinal();
-                    if (slots != null) BlessingSlots.count(slots, definition);
-                }
+                if (stack.isEmpty()) continue;
+                if (damageEquipment != null) damageEquipment.add(stack);
+                if (active == wanted) continue;
+                BlessingDefinitions definition = BlessingNbt.getUsableBlessing(stack, wearer, wanted & ~active);
+                if (definition != null) active |= 1 << definition.ordinal();
             }
         }
-        if (slots != null) BlessingSlots.apply(inventory, slots);
+        if (updateSlots) BlessingSlots.apply(inventory, active);
         return active;
     }
 
-    private static boolean contains(int mask, BlessingDefinitions definition)
+    static boolean contains(int mask, BlessingDefinitions definition)
     {
         return (mask & 1 << definition.ordinal()) != 0;
     }
@@ -110,7 +113,7 @@ public final class BlessingBenefits
 
     public static void tick(LivingEntity wearer)
     {
-        int active = equippedMask(wearer, true);
+        int active = equippedMask(wearer, ALL, true);
         conditionalMultiplier(wearer, Attributes.ATTACK_SPEED, FREEDOM_SPEED,
                 "freedom_attack_speed", contains(active, BlessingDefinitions.FREEDOM), 0.5, 1.0);
         conditionalMultiplier(wearer, ForgeMod.ENTITY_REACH.get(), INFINITY_REACH,
@@ -138,15 +141,10 @@ public final class BlessingBenefits
         setModifier(health, SPIRIT_HEALTH, "spirit_max_health",
                 AttributeModifier.Operation.MULTIPLY_TOTAL, 1.0, fedTicks >= 2400);
 
+        // Strength must see this tick's total, including other sources of reality.
+        AttributeInstance reality = BlessingAttributes.apply(wearer, active);
         boolean strength = contains(active, BlessingDefinitions.STRENGTH);
-        double foodBonus = 0;
-        if (strength)
-        {
-            Attribute reality = ForgeRegistries.ATTRIBUTES.getValue(REALITY);
-            double realityValue = reality != null && attributes.hasAttribute(reality)
-                    ? wearer.getAttributeValue(reality) : 0;
-            foodBonus = BlessingBenefitMath.foodBonus(food, realityValue);
-        }
+        double foodBonus = strength && reality != null ? BlessingBenefitMath.foodBonus(food, reality.getValue()) : 0;
         AttributeInstance attack = neededAttribute(wearer, Attributes.ATTACK_DAMAGE,
                 STRENGTH_ATTACK, foodBonus > 0);
         setModifier(attack, STRENGTH_ATTACK, "strength_attack_damage",
@@ -165,7 +163,7 @@ public final class BlessingBenefits
         if (state != null && state.marks.isEmpty() && state.combos.isEmpty()) STATES.remove(wearer);
     }
 
-    private static AttributeInstance neededAttribute(LivingEntity wearer, Attribute attribute, UUID id, boolean active)
+    static AttributeInstance neededAttribute(LivingEntity wearer, Attribute attribute, UUID id, boolean active)
     {
         // Looking for our residual UUID does not create an otherwise unused AttributeInstance.
         return active || wearer.getAttributes().hasModifier(attribute, id) ? wearer.getAttribute(attribute) : null;
@@ -203,7 +201,7 @@ public final class BlessingBenefits
         if (target.level().isClientSide || !Float.isFinite(amount) || amount <= 0 || source.is(NO_SCALE)
                 || !(source.getEntity() instanceof LivingEntity wearer) || wearer == target)
             return amount;
-        int active = equippedMask(wearer, false);
+        int active = equippedMask(wearer, OFFENSE, false);
         State state = STATES.get(wearer);
         long now = wearer.level().getGameTime();
         double result = amount;
@@ -232,10 +230,14 @@ public final class BlessingBenefits
     {
         if (target.level().isClientSide || !Float.isFinite(amount) || amount <= 0) return amount;
         LivingEntity attacker = source.getEntity() instanceof LivingEntity entity && entity != target ? entity : null;
-        boolean wearingRequiem = attacker != null && contains(equippedMask(attacker, false), BlessingDefinitions.REQUIEM);
+        // Armor and damage listeners may change equipment after modifyDamage. Recheck only Requiem.
+        boolean wearingRequiem = attacker != null && equippedMask(attacker, REQUIEM, false) != 0;
         boolean requiem = wearingRequiem && !source.is(NO_SCALE);
-        int protection = contains(equippedMask(target, false), BlessingDefinitions.LIBERATION)
-                ? BlessingEnchantmentLevels.total(target) : 0;
+        // Only reuse references within this damage commit. Never share them with the
+        // attack phase or a later hit, even when those events occur on the same tick.
+        var equipment = new java.util.ArrayList<ItemStack>();
+        int protection = equippedMask(target, LIBERATION, false, equipment) != 0
+                ? BlessingEnchantmentLevels.total(target, equipment) : 0;
         float result = BlessingBenefitMath.finalDamage(amount, requiem ? target.getMaxHealth() : 0, requiem, protection);
         if (requiem && result > 0)
         {
@@ -247,13 +249,13 @@ public final class BlessingBenefits
             State state = STATES.get(attacker);
             if (state != null) state.combos.clear();
         }
-        com.blessingofpandora.compat.love.LoveProgressEvents.recordDamage(target, source, result);
         return result;
     }
 
     public static void clear(LivingEntity wearer)
     {
         STATES.remove(wearer);
+        BlessingAttributes.apply(wearer, 0);
         CompoundTag data = wearer.getPersistentData();
         if (data.contains(SPIRIT_FED_TICKS)) data.remove(SPIRIT_FED_TICKS);
         AttributeInstance health = neededAttribute(wearer, Attributes.MAX_HEALTH, SPIRIT_HEALTH, false);

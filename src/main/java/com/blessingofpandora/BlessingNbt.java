@@ -55,11 +55,20 @@ public final class BlessingNbt
     /** Strict equipped identity, unlike the permissive tooltip/capability fallback above. */
     static BlessingDefinitions getUsableBlessing(ItemStack stack, LivingEntity wearer)
     {
-        if (!isBlessing(stack)) return null;
-        String id = blessingId(stack);
+        return getUsableBlessing(stack, wearer, -1);
+    }
+
+    /** Filter by the remaining kinds before doing registry and ownership checks. */
+    static BlessingDefinitions getUsableBlessing(ItemStack stack, LivingEntity wearer, int wanted)
+    {
+        if (wanted == 0 || stack.isEmpty()) return null;
+        CompoundTag tag = stack.getTag();
+        if (tag == null) return null;
+        if (!tag.getBoolean(BLESSING_TAG)) return null;
+        String id = tag.getString(BLESSING_ID_TAG);
         BlessingDefinitions definition = id.isEmpty()
                 ? BlessingDefinitions.fromCurseItem(stack) : BlessingDefinitions.byId(id);
-        if (definition == null) return null;
+        if (definition == null || (wanted & (1 << definition.ordinal())) == 0) return null;
         Item curse = definition.curseItem();
         return curse != null && stack.is(curse) && BlessingOwners.hasUsableOwner(stack, wearer)
                 ? definition : null;

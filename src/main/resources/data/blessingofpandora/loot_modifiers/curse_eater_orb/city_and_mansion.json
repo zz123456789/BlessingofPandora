@@ -1,0 +1,15 @@
+{
+  "type": "blessingofpandora:orb_loot",
+  "conditions": [
+    {
+      "condition": "minecraft:any_of",
+      "terms": [
+        { "condition": "forge:loot_table_id", "loot_table_id": "minecraft:chests/ancient_city" },
+        { "condition": "forge:loot_table_id", "loot_table_id": "minecraft:chests/woodland_mansion" }
+      ]
+    }
+  ],
+  "chance": 0.4,
+  "bonus": 0.2,
+  "table": "blessingofpandora:curse_eater_orb/treasure"
+}

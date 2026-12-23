@@ -38,7 +38,7 @@ public final class ReversalCombatCredit
             Entity owner = null;
             if (current instanceof OwnableEntity ownable)
             {
-                // Covers tame animals (including maids), Ars summons and Goety servants.
+                // Covers tame animals, Ars summons and Goety servants.
                 owner = ownable.getOwner();
                 if (owner == null) owner = findOwner(current, ownable.getOwnerUUID());
             }

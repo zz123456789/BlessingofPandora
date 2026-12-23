@@ -73,8 +73,41 @@ public final class CoreRegressionChecks
             ReversalSettings.setServerSettings(null);
             buffer.release();
         }
+        reversalIdLengthChecks();
         killProbabilityChecks();
         System.out.println("PASS: " + checks + " core regression checks");
+    }
+
+    private static void reversalIdLengthChecks()
+    {
+        for (int length : new int[]{255, 256, 257, 65_536})
+        {
+            String id = "pack:" + "x".repeat(length - 5);
+            boolean valid = length <= 256;
+            ReversalSettings settings = new ReversalSettings(id, 12.25, 3.75, 500, -30,
+                    id, 400, id, id, id, 42.5, 0.125, 4_000_000, 0.0123, 0.0456);
+            check(settings.firstMob().equals(valid ? id : "minecraft:wither"), "first mob length " + length);
+            check(settings.thirdEffect().equals(valid ? id : "minecraft:invisibility"), "third effect length " + length);
+            check(settings.fourthEffect().equals(valid ? id : "minecraft:weakness"), "fourth effect length " + length);
+            check(settings.fourthMob().equals(valid ? id : "any"), "fourth mob length " + length);
+            check(settings.fifthMob().equals(valid ? id : "minecraft:warden"), "fifth mob length " + length);
+            FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());
+            try
+            {
+                settings.encode(buffer);
+                check(settings.equals(ReversalSettings.decode(buffer)) && !buffer.isReadable(),
+                        "reversal ID length " + length + " survives wire round trip");
+            }
+            finally
+            {
+                buffer.release();
+            }
+        }
+        ReversalSettings mixed = new ReversalSettings("any", 20, 10, 666, -60, "mod:invisible",
+                325, "x".repeat(257), "pack:boss", "minecraft:any", 20, 10, 1_200_000, 0.0001, 0.0005);
+        check(mixed.firstMob().equals("any") && mixed.thirdEffect().equals("mod:invisible")
+                && mixed.fourthEffect().equals("minecraft:weakness") && mixed.fourthMob().equals("pack:boss")
+                && mixed.fifthMob().equals("minecraft:any"), "only the oversized field uses its own default");
     }
 
     private static void killProbabilityChecks()

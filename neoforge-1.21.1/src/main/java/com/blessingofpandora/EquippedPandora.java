@@ -16,6 +16,11 @@ import java.util.function.Predicate;
 public final class EquippedPandora {
     private EquippedPandora() {}
 
+    static boolean active(ICurioStacksHandler slots, int index) {
+        var flags = slots.getActiveStates();
+        return index >= flags.size() || flags.get(index);
+    }
+
     /** Returned stacks are read-only; use visitMutable and its handler to make changes. */
     public static Iterable<ItemStack> contents(ItemStack holder) {
         if (!(holder.getItem() instanceof IPandoraHolder item)) return List.of();
@@ -35,7 +40,7 @@ public final class EquippedPandora {
             var stacks = slots.getStacks();
             for (int i = 0; i < stacks.getSlots(); i++) {
                 ItemStack stack = stacks.getStackInSlot(i);
-                if (stack.isEmpty()) continue;
+                if (stack.isEmpty() || !active(slots, i)) continue;
                 action.accept(stack);
                 for (ItemStack child : contents(stack)) if (!child.isEmpty()) action.accept(child);
             }
@@ -44,13 +49,17 @@ public final class EquippedPandora {
 
     /** Result is read-only. Call copy() before changing it. */
     public static ItemStack find(LivingEntity wearer, Predicate<ItemStack> predicate) {
+        return find(wearer, predicate, true);
+    }
+
+    static ItemStack find(LivingEntity wearer, Predicate<ItemStack> predicate, boolean activeOnly) {
         var inventory = CuriosApi.getCuriosInventory(wearer).orElse(null);
         if (inventory == null) return ItemStack.EMPTY;
         for (var slots : inventory.getCurios().values()) {
             var stacks = slots.getStacks();
             for (int i = 0; i < stacks.getSlots(); i++) {
                 ItemStack stack = stacks.getStackInSlot(i);
-                if (stack.isEmpty()) continue;
+                if (stack.isEmpty() || (activeOnly && !active(slots, i))) continue;
                 if (predicate.test(stack)) return stack;
                 for (ItemStack child : contents(stack)) {
                     if (!child.isEmpty() && predicate.test(child)) return child;
@@ -73,7 +82,7 @@ public final class EquippedPandora {
             var stacks = slots.getStacks();
             for (int i = 0; i < stacks.getSlots(); i++) {
                 ItemStack stack = stacks.getStackInSlot(i);
-                if (stack.isEmpty()) continue;
+                if (stack.isEmpty() || !active(slots, i)) continue;
                 if (action.visit(stacks, i, stack)) return true;
                 if (stack.getItem() instanceof IPandoraHolder holder) {
                     var items = holder.getCap(stack).orElse(null);

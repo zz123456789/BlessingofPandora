@@ -1,0 +1,50 @@
+{
+  "parent": "blessingofpandora:bracelet/prologue",
+  "display": {
+    "icon": {
+      "id": "pandora:pandora_bracelet",
+      "components": {
+        "minecraft:custom_data": {
+          "blessingofpandora:chapter": "epilogue"
+        }
+      }
+    },
+    "title": {
+      "translate": "advancements.blessingofpandora.epilogue.title",
+      "color": "gold",
+      "bold": true
+    },
+    "description": {
+      "text": "",
+      "extra": [
+        {
+          "translate": "advancements.blessingofpandora.epilogue.flavor",
+          "color": "#F2C979",
+          "italic": true
+        },
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.blessingofpandora.epilogue.description",
+          "color": "#EFE2C4",
+          "italic": false
+        }
+      ]
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "gifted": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "gifted"
+    ]
+  ]
+}

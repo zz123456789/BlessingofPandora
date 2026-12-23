@@ -48,13 +48,6 @@ ordering="AFTER"
 side="CLIENT"
 
 [[dependencies.${mod_id}]]
-modId="touhou_little_maid"
-type="optional"
-versionRange="[1.5.3,)"
-ordering="AFTER"
-side="BOTH"
-
-[[dependencies.${mod_id}]]
 modId="irons_spellbooks"
 type="optional"
 versionRange="[1,)"

@@ -1,11 +1,9 @@
 package com.blessingofpandora;
 
-import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.ItemStack;
@@ -41,14 +39,16 @@ public final class BlessingCurioCapability
         {
             return;
         }
-        event.addCapability(
-                CAPABILITY_ID,
-                new Provider(stack));
+        Provider provider = new Provider(stack);
+        event.addCapability(CAPABILITY_ID, provider);
+        event.addListener(provider);
     }
 
-    private static class Provider implements ICapabilityProvider
+    private static final class Provider implements ICapabilityProvider, Runnable
     {
         private final ItemStack stack;
+        private BlessingDefinitions cachedDefinition;
+        private LazyOptional<ICurio> cached = LazyOptional.empty();
 
         Provider(ItemStack stack)
         {
@@ -58,17 +58,30 @@ public final class BlessingCurioCapability
         @Override
         public <T> LazyOptional<T> getCapability(Capability<T> capability, Direction side)
         {
-            if (capability == CuriosCapability.ITEM)
+            if (capability != CuriosCapability.ITEM) return LazyOptional.empty();
+            // A pearl can change form in-place. Cache just its wrapper, never whether it
+            // is equipped, who can use it, or any of its computed attributes.
+            BlessingDefinitions definition = BlessingNbt.getBlessing(stack);
+            if (definition != cachedDefinition || (definition != null && !cached.isPresent()))
             {
-                BlessingDefinitions definition = BlessingNbt.getBlessing(stack);
-                if (definition != null)
-                {
-                    return CuriosCapability.ITEM.orEmpty(
-                            capability,
-                            LazyOptional.of(() -> new BlessingStackCurio(stack, definition)));
-                }
+                replace(definition);
             }
-            return LazyOptional.empty();
+            return cached.cast();
+        }
+
+        private void replace(BlessingDefinitions definition)
+        {
+            LazyOptional<ICurio> previous = cached;
+            cachedDefinition = definition;
+            cached = definition == null ? LazyOptional.empty()
+                    : LazyOptional.of(() -> new BlessingStackCurio(stack, definition));
+            // Install the new state before notifying listeners which might query the stack again.
+            if (previous.isPresent()) previous.invalidate();
+        }
+
+        @Override public void run()
+        {
+            replace(null);
         }
     }
 
@@ -85,12 +98,7 @@ public final class BlessingCurioCapability
         public Multimap<Attribute, AttributeModifier> getAttributeModifiers(
                 SlotContext slotContext, UUID uuid)
         {
-            LivingEntity wearer = slotContext.entity();
-            if (wearer == null || BlessingOwners.isUsableBy(stack, wearer))
-            {
-                return BlessingAttributes.get(definition, slotContext, uuid, stack);
-            }
-            return HashMultimap.create();
+            return BlessingAttributes.get(definition, slotContext, uuid, stack);
         }
 
         @Override

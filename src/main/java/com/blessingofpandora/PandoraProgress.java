@@ -2,6 +2,7 @@ package com.blessingofpandora;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -68,6 +69,17 @@ public final class PandoraProgress
         saveCount(player);
     }
 
+    static void restoreOnLogin(ServerPlayer player)
+    {
+        restoreCount(player);
+        // Older saves already record each gift, even if the bracelet has since been lost.
+        CompoundTag data = persistedData(player);
+        if (data.getBoolean(PROLOGUE_GRANTED))
+            BlessingAdvancements.onBraceletGranted(player, PandoraBraceletItem.CHAPTER_PROLOGUE);
+        if (data.getBoolean(EPILOGUE_GRANTED))
+            BlessingAdvancements.onBraceletGranted(player, PandoraBraceletItem.CHAPTER_EPILOGUE);
+    }
+
     public static void restoreCount(Player player)
     {
         CompoundTag data = persistedData(player);
@@ -106,7 +118,7 @@ public final class PandoraProgress
         }
     }
 
-    private static void grantPrologueIfNeeded(Player player)
+    static void grantPrologueIfNeeded(Player player)
     {
         CompoundTag data = persistedData(player);
         if (data.getBoolean(PROLOGUE_GRANTED)
@@ -115,10 +127,7 @@ public final class PandoraProgress
             return;
         }
 
-        data.putBoolean(PROLOGUE_GRANTED, true);
-        player.getPersistentData().put(Player.PERSISTED_NBT_TAG, data);
-        grant(player, PandoraBraceletItem.create(
-                player.getUUID(), PandoraBraceletItem.CHAPTER_PROLOGUE));
+        grantBracelet(player, data, PROLOGUE_GRANTED, PandoraBraceletItem.CHAPTER_PROLOGUE);
     }
 
     private static void grantEpilogueIfReady(Player player)
@@ -136,10 +145,7 @@ public final class PandoraProgress
             return;
         }
 
-        data.putBoolean(EPILOGUE_GRANTED, true);
-        player.getPersistentData().put(Player.PERSISTED_NBT_TAG, data);
-        grant(player, PandoraBraceletItem.create(
-                player.getUUID(), PandoraBraceletItem.CHAPTER_EPILOGUE));
+        grantBracelet(player, data, EPILOGUE_GRANTED, PandoraBraceletItem.CHAPTER_EPILOGUE);
     }
 
     private static CompoundTag persistedData(Player player)
@@ -187,15 +193,18 @@ public final class PandoraProgress
         return found == ALL_CURSES;
     }
 
-    private static void grant(Player player, ItemStack stack)
+    private static void grantBracelet(Player player, CompoundTag data, String flag, String chapter)
     {
+        ItemStack stack = PandoraBraceletItem.create(player.getUUID(), chapter);
         if (stack.isEmpty())
         {
             return;
         }
+        data.putBoolean(flag, true);
         if (!player.getInventory().add(stack))
         {
             player.drop(stack, false);
         }
+        BlessingAdvancements.onBraceletGranted(player, chapter);
     }
 }

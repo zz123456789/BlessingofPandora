@@ -6,6 +6,7 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.EnchantedBookItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
@@ -38,6 +39,8 @@ public class BlessingOfPandora
             DeferredRegister.create(ForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, MODID);
     public static final RegistryObject<com.mojang.serialization.Codec<StartingGiftLootModifier>> STARTING_GIFT =
             LOOT_MODIFIERS.register("starting_gift", () -> StartingGiftLootModifier.CODEC);
+    public static final RegistryObject<com.mojang.serialization.Codec<OrbLootModifier>> ORB_LOOT =
+            LOOT_MODIFIERS.register("orb_loot", () -> OrbLootModifier.CODEC);
 
     public static final DeferredRegister<MobEffect> MOB_EFFECTS =
             DeferredRegister.create(ForgeRegistries.MOB_EFFECTS, MODID);
@@ -75,6 +78,13 @@ public class BlessingOfPandora
     public static final RegistryObject<Item> REVERSAL_CONTROL =
             ITEMS.register("reversal_control",
                     () -> new ReversalControlItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> CURSE_EATER_ORB =
+            ITEMS.register("curse_eater_orb", CurseEaterOrbItem::new);
+    public static final RegistryObject<Item> PANDORA_CORD =
+            ITEMS.register("pandora_cord", PandoraCordItem::new);
+    private static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, MODID);
+    public static final RegistryObject<MenuType<PandoraCordMenu>> CORD_MENU =
+            MENUS.register("pandora_cord", () -> net.minecraftforge.common.extensions.IForgeMenuType.create(PandoraCordMenu::new));
 
     public static final RegistryObject<CreativeModeTab> TAB =
             CREATIVE_MODE_TABS.register("blessing_of_pandora", () -> CreativeModeTab.builder()
@@ -91,8 +101,7 @@ public class BlessingOfPandora
                             }
                         }
                         output.accept(new ItemStack(REVERSAL_CONTROL.get()));
-                        if (LoveOrbRegistration.isAvailable()) output.accept(LoveOrbRegistration.createStack());
-                        if (LoveOrbRegistration.isAvailable()) output.accept(LoveOrbRegistration.createEternalStack());
+                        output.accept(CURSE_EATER_ORB.get());
                         output.accept(EnchantedBookItem.createForEnchantment(
                                 new EnchantmentInstance(PANDORA_CURSE.get(), 1)));
                     })
@@ -110,13 +119,11 @@ public class BlessingOfPandora
         MOB_EFFECTS.register(modEventBus);
         ATTRIBUTES.register(modEventBus);
         ENCHANTMENTS.register(modEventBus);
-        LoveOrbRegistration.register(ITEMS);
         ITEMS.register(modEventBus);
+        MENUS.register(modEventBus);
         CREATIVE_MODE_TABS.register(modEventBus);
         modEventBus.addListener(BlessingOfPandora::commonSetup);
         modEventBus.addListener(BlessingOfPandora::modifyAttributes);
-        modEventBus.addListener((net.minecraftforge.fml.event.config.ModConfigEvent.Reloading event) ->
-                com.blessingofpandora.compat.love.LoveSharing.invalidateConfig());
     }
 
     private static void commonSetup(FMLCommonSetupEvent event)
@@ -124,17 +131,16 @@ public class BlessingOfPandora
         BlessingNetwork.register();
         BlessingCurio.registerAll();
         event.enqueueWork(() -> {
-            com.blessingofpandora.compat.love.EternalLoveMobility.registerTicketValidation();
-            LoveOrbRegistration.initCompat();
-            if (LoveOrbRegistration.isAvailable())
-                com.blessingofpandora.compat.love.LoveSharing.register();
+            PandoraCordEffects.register();
+            // Discard obsolete entity tickets before Forge restores them from pre-1.8.0 worlds.
+            net.minecraftforge.common.world.ForgeChunkManager.setForcedChunkLoadingCallback(MODID, (level, helper) -> {
+                for (var id : helper.getEntityTickets().keySet()) helper.removeAllTickets(id);
+            });
         });
     }
 
     private static void modifyAttributes(EntityAttributeModificationEvent event)
     {
-        if (LoveOrbRegistration.isAvailable())
-            com.blessingofpandora.compat.love.LoveSharing.modifyAttributes(event);
         event.add(EntityType.PLAYER, CURSED_TO_BLESSED.get());
         for (EntityType<? extends LivingEntity> entityType : event.getTypes())
         {

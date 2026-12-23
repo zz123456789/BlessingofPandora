@@ -25,7 +25,7 @@ public final class ReversalPermissionHandler
     {
         if (event.getEntity() instanceof ServerPlayer player)
         {
-            PandoraProgress.restoreCount(player);
+            PandoraProgress.restoreOnLogin(player);
             sync(player);
         }
     }

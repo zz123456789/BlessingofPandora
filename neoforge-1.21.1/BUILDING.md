@@ -1,6 +1,6 @@
 # Minecraft 1.21.1 / NeoForge
 
-This is the separate NeoForge development line for Blessing of Pandora 1.7.8fix.
+This is the separate NeoForge development line for Blessing of Pandora 1.8.0.
 The parent project remains the Minecraft 1.20.1 Forge edition.
 
 ## Build
@@ -25,7 +25,7 @@ For another location, pass the same folder to both commands:
 ./gradlew.bat build -PdependencyDirectory='D:/mod-dependencies'
 ```
 
-The output is `build/libs/blessingofpandora-neoforge-1.21.1-1.7.8fix.jar`.
+The output is `build/libs/blessingofpandora-neoforge-1.21.1-1.8.0.jar`.
 Install it in a Minecraft **1.21.1 NeoForge** instance with the required mods below.
 The Forge 1.20.1 and NeoForge 1.21.1 editions are separate artifacts.
 
@@ -37,7 +37,6 @@ The Forge 1.20.1 and NeoForge 1.21.1 editions are separate artifacts.
 | L2 Library | 3.0.10 | Required by Pandora; upstream beta |
 | L2 Complements | 3.1.3 | Required by Pandora |
 | Curios API | 9.5.1+1.21.1 | Required |
-| Touhou Little Maid | 1.5.3-neoforge+mc1.21.1 | Optional; Love items and maid integration |
 | JEI | 19.64.0.455 | Optional; client recipe and reversal guides |
 | Iron's Spells 'n Spellbooks | 1.21.1-3.16.3 | Optional; typed summon-owner adapter |
 | Ars Nouveau | 5.13.5 | Optional; typed familiar-owner adapter |
@@ -48,8 +47,7 @@ corresponding mod is installed. Their additional runtime dependencies must be
 installed when testing those optional mods.
 
 Development runs are isolated under `build/runs`. `runClient` and `runServer` include
-Pandora's required dependencies, JEI, and Touhou Little Maid. Use `-PwithMaid=false`
-to exercise the no-maid runtime. No run task points at an existing Minecraft save.
+Pandora's required dependencies and JEI. No run task points at an existing Minecraft save.
 
 ## Upstream sources
 
@@ -58,7 +56,6 @@ to exercise the no-maid runtime. No run task points at an existing Minecraft sav
 - [L2 Library](https://modrinth.com/mod/l2library)
 - [L2 Complements](https://modrinth.com/mod/l2-complements)
 - [Curios API](https://modrinth.com/mod/curios)
-- [Touhou Little Maid](https://modrinth.com/mod/touhou-little-maid)
 - [JEI](https://modrinth.com/mod/jei)
 
 Exact download URLs and checksums are preserved in `scripts/dependency-manifest.json`.

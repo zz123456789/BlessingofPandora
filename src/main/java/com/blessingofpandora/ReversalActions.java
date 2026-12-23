@@ -33,6 +33,8 @@ public final class ReversalActions
 
         var slot = WornPandoraSlot.find(player, stack -> stack.is(curse) && !BlessingNbt.isBlessing(stack));
         if (slot == null) return false;
+        // The player may have worn Spellbound before equipping the rest of the set.
+        PandoraProgress.grantPrologueIfNeeded(player);
         ItemStack blessingStack = slot.stack().copy();
         BlessingNbt.convertToBlessing(blessingStack, definition, player.getUUID());
         slot.handler().setStackInSlot(slot.index(), blessingStack);

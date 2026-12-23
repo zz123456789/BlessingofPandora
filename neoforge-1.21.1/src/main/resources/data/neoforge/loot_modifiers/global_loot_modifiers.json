@@ -1,4 +1,13 @@
 {
   "replace": false,
-  "entries": ["blessingofpandora:starting_gift"]
+  "entries": [
+    "blessingofpandora:starting_gift",
+    "blessingofpandora:curse_eater_orb/underground_and_temple",
+    "blessingofpandora:curse_eater_orb/treasure",
+    "blessingofpandora:curse_eater_orb/city_and_mansion",
+    "blessingofpandora:curse_eater_orb/igloo_and_portal",
+    "blessingofpandora:curse_eater_orb/nether_bridge_and_end_city",
+    "blessingofpandora:curse_eater_orb/bastion",
+    "blessingofpandora:curse_eater_orb/bastion_treasure"
+  ]
 }

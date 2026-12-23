@@ -27,8 +27,6 @@ public class BlessingReversals
 
     private static final ResourceLocation CURSE_OF_FLESH =
             ResourceLocation.parse("curseofpandora:curse_of_flesh");
-    private static final ResourceLocation CURSE_OF_PRUDENCE =
-            ResourceLocation.parse("curseofpandora:curse_of_prudence");
     private static final ResourceLocation CURSE_OF_SPELL =
             ResourceLocation.parse("curseofpandora:curse_of_spell");
 
@@ -129,51 +127,38 @@ public class BlessingReversals
     {
         int state = SixthCurseProgress.state(player);
         boolean changed = SixthCurseProgress.stateChanged(player, state);
-        if (state == SixthCurseProgress.NOT_WEARING)
+        // Absorbed XP belongs to the player. Unequipping only pauses the current attempt.
+        if (state != SixthCurseProgress.WEARING_CURSE
+                || !ReversalPermission.isAllowed(player, BlessingDefinitions.REQUIEM)
+                || !player.hasEffect(BlessingOfPandora.SOUL_SCULPTING.get()))
         {
-            boolean reset = SixthCurseProgress.resetIfInventoryReady(player);
-            if (reset || changed) syncReversalState(player, state);
+            if (changed) syncReversalState(player, state);
             return;
         }
-        if (changed) syncReversalState(player, state);
-        if (state != SixthCurseProgress.WEARING_CURSE)
-        {
-            return;
-        }
-        if (!ReversalPermission.isAllowed(player, BlessingDefinitions.REQUIEM))
-        {
-            return;
-        }
-        if (!player.hasEffect(BlessingOfPandora.SOUL_SCULPTING.get()))
-        {
-            return;
-        }
-
         long target = BlessingOfPandoraConfig.sixthExperience();
         long progress = SixthCurseProgress.get(player);
         if (progress >= target)
         {
-            convertWornCurse(player, getCurse(CURSE_OF_PRUDENCE), BlessingDefinitions.REQUIEM);
+            if (!ReversalActions.convertWornCurse(player, BlessingDefinitions.REQUIEM) && changed)
+                syncReversalState(player, state);
             return;
         }
         long before = availableExperience(player);
         int drain = ExperienceMath.drain(before, progress, target);
-        if (drain == 0) return;
-        player.giveExperiencePoints(-drain);
-        long actual = Math.max(0, before - availableExperience(player));
-        if (actual <= 0)
+        if (drain == 0)
         {
+            if (changed) syncReversalState(player, state);
             return;
         }
-
-        long absorbed = SixthCurseProgress.add(player, actual);
-        syncReversalState(player);
-        if (absorbed >= BlessingOfPandoraConfig.sixthExperience())
+        player.giveExperiencePoints(-drain);
+        long actual = Math.max(0, before - availableExperience(player));
+        if (actual > 0)
         {
-            convertWornCurse(
-                    player, getCurse(CURSE_OF_PRUDENCE),
-                    BlessingDefinitions.REQUIEM);
+            long absorbed = SixthCurseProgress.add(player, actual);
+            if (absorbed >= BlessingOfPandoraConfig.sixthExperience()
+                    && ReversalActions.convertWornCurse(player, BlessingDefinitions.REQUIEM)) return;
         }
+        if (actual > 0 || changed) syncReversalState(player);
     }
 
     private static long availableExperience(Player player)
@@ -203,14 +188,29 @@ public class BlessingReversals
         }
     }
 
+    // One clock per wearer, not per ItemStack. The holder can rebuild its stacks
+    // on any change, including when the Curse-Eater transfers an enchantment.
+    private static final int SEVENTH_GRACE_TICKS = 20;
+    private static final java.util.Map<Player, Integer> SEVENTH_EQUIPPED_AT = new java.util.WeakHashMap<>();
+
     private static void tryRandomSpellConversion(Player player)
     {
         Item curse = getCurse(CURSE_OF_SPELL);
         if (!isWearing(player, curse))
         {
+            SEVENTH_EQUIPPED_AT.remove(player);
             return;
         }
-        if (!ReversalPermission.isAllowed(player, BlessingDefinitions.LIBERATION))
+        Integer equippedAt = SEVENTH_EQUIPPED_AT.get(player);
+        if (equippedAt == null)
+        {
+            SEVENTH_EQUIPPED_AT.put(player, player.tickCount);
+            return;
+        }
+        // The first 20 equipped ticks never roll, even at 100%. Toggling automatic
+        // reversal does not count as taking off the curse.
+        if (player.tickCount - equippedAt < SEVENTH_GRACE_TICKS
+                || !ReversalPermission.isAllowed(player, BlessingDefinitions.LIBERATION))
         {
             return;
         }
@@ -219,14 +219,16 @@ public class BlessingReversals
         ItemStack curseStack = findWornCurseStack(player, curse);
         if (curseStack.isEmpty())
         {
+            SEVENTH_EQUIPPED_AT.remove(player);
             return;
         }
         long curseCount = CurseEnchantments.count(curseStack);
         double chance = BlessingOfPandoraConfig.seventhBaseChance()
                 + curseCount * BlessingOfPandoraConfig.seventhCurseBonus();
-        if (player.getRandom().nextDouble() < chance)
+        if (player.getRandom().nextDouble() < chance
+                && ReversalActions.convertWornCurse(player, BlessingDefinitions.LIBERATION))
         {
-            convertWornCurse(player, curse, BlessingDefinitions.LIBERATION);
+            SEVENTH_EQUIPPED_AT.remove(player);
         }
     }
 

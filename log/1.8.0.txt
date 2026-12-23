@@ -1,0 +1,31 @@
+# 1.8.0
+
+## 中文
+
+- 新增「潘多拉手串绳」（潘多拉手串）和「噬咒宝珠」。
+- 新增「序诗」「终章」两项进度，调整了进度页布局。
+- 新增 9 项手串与宝珠相关配置。
+- 同种祝福的效果和额外饰品栏位不再叠加。
+- 第七诅咒「咒缚」佩戴后的首秒内不再自动反转。修复了戴齐七咒时第一帧第七诅咒「咒缚」反转导致可能漏发「序诗」手环的问题。
+- 修复了卸下第六诅咒「碎魂」后已吸收经验清零的问题。未佩戴时也可在 HUD 和 JEI 中查看已有进度。
+- 修复了手串内宝珠的附魔漏算问题，以及手串中装有生命宝珠时重登掉血的问题。
+- 修复了装备带有「潘多拉诅咒」附魔的物品后，当前生命值可能超过上限的问题。
+- 修复了生物或效果 ID 过长导致反转配置同步失败的问题。
+- 移除车万女仆联动及相关配置。修复了部分模组提供的属性加成可能失效的问题。
+- 优化了装备检测、战斗结算和经验进度同步。
+- 升级前请备份存档，并腾空重复祝福提供的额外栏位。旧存档中的「爱恋」和「永生不悔·此生难忘」将消失。
+
+## English
+
+- Added the Pandora Bead Cord (Pandora Bead Strand) and the Curse-Eater Orb.
+- Added the Prologue and Epilogue advancements and redesigned the Advancements tab.
+- Added nine configuration options for strands and orbs.
+- Duplicate blessings no longer stack their effects or grant additional accessory slots.
+- Spellbound can no longer reverse automatically during the first second of wear. Fixed an issue that could prevent players from receiving the Prologue bracelet if Spellbound reversed on the first tick with all seven curses equipped.
+- Fixed Broken Soul losing stored XP when unequipped. The HUD and JEI now show saved progress while it is unequipped.
+- Fixed incorrect enchantment calculations for orbs on a strand and health loss on login with a Charm of Health on a strand.
+- Fixed current health exceeding the maximum after equipping items enchanted with Pandora’s Curse.
+- Fixed reversal settings failing to sync when mob or effect IDs were too long.
+- Removed the Touhou Little Maid integration and its settings. Fixed an issue that could prevent attribute bonuses from some mods from taking effect.
+- Optimized equipment checks, combat calculations and XP progress updates.
+- Back up your world and empty extra slots granted by duplicate blessings before upgrading. Love and Eternal Devotion · Never Forgotten will disappear from existing saves.

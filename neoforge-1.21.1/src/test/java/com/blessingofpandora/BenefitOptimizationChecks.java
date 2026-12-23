@@ -22,7 +22,32 @@ public final class BenefitOptimizationChecks
         attributeArithmeticMatchesBaseline();
         marksMatchBaseline();
         spiritTimerMatchesBaseline();
+        slotBonusesMatchBaseline();
         System.out.println("PASS: " + checks + " benefit optimization checks");
+    }
+
+    private static void slotBonusesMatchBaseline()
+    {
+        BlessingDefinitions[] definitions = BlessingDefinitions.values();
+        for (int mask = 0; mask < 1 << definitions.length; mask++)
+        {
+            int[] before = new int[5];
+            for (BlessingDefinitions definition : definitions)
+            {
+                if ((mask & (1 << definition.ordinal())) == 0) continue;
+                switch (definition)
+                {
+                    case FREEDOM -> before[0]++;
+                    case INFINITY -> before[1]++;
+                    case SPIRIT -> before[2]++;
+                    case FEARLESSNESS, LIBERATION -> before[3]++;
+                    case REQUIEM -> before[4] += 3;
+                    case STRENGTH -> {}
+                }
+            }
+            for (int i = 0; i < before.length; i++)
+                check(BlessingSlots.slotCount(mask, i) == before[i], "slot " + i + " for mask " + mask);
+        }
     }
 
     private static void attributeArithmeticMatchesBaseline()

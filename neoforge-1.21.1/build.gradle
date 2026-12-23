@@ -22,7 +22,6 @@ def compileJars = [
         'l2modularblocks-3.0.0+4.jar', 'l2tabs-3.0.6+7.jar',
         'curios-neoforge-9.5.1+1.21.1.jar',
         'jei-1.21.1-neoforge-19.64.0.455.jar',
-        'touhoulittlemaid-1.5.3-neoforge+mc1.21.1.jar',
         'irons_spellbooks-1.21.1-3.16.3.jar', 'ars_nouveau-1.21.1-5.13.5.jar'
 ]
 def runtimeJars = [
@@ -30,8 +29,6 @@ def runtimeJars = [
         'l2complements-3.1.3.jar', 'curios-neoforge-9.5.1+1.21.1.jar',
         'jei-1.21.1-neoforge-19.64.0.455.jar'
 ]
-if (providers.gradleProperty('withMaid').getOrElse('true').toBoolean())
-    runtimeJars.add('touhoulittlemaid-1.5.3-neoforge+mc1.21.1.jar')
 compileJars.each { name ->
     if (!new File(dependencyDirectory, name).isFile())
         throw new GradleException("Missing official dependency: ${new File(dependencyDirectory, name)}; see BUILDING.md")
@@ -86,14 +83,7 @@ tasks.withType(JavaCompile).configureEach {
 // tasks attached to check below. There are no JUnit test methods in this source set.
 tasks.named('test', Test) { failOnNoDiscoveredTests = false }
 tasks.named('jar', Jar) {
-    // Preserve the corresponding source required by the flowing-name adaptation's MPL notice.
-    from('src/main/java') {
-        include 'com/blessingofpandora/LoveNameStyle.java'
-        include 'com/blessingofpandora/client/LoveNameFontEffects.java'
-        include 'com/blessingofpandora/mixin/LoveNameFontMixin.java'
-        include 'com/blessingofpandora/mixin/LoveNameItemStackMixin.java'
-        into 'META-INF/third-party/tlt-love-name/source'
-    }
+    includeEmptyDirs = false
     manifest.attributes('Implementation-Title': mod_name,
             'Implementation-Version': project.version,
             'Implementation-Vendor': mod_authors)

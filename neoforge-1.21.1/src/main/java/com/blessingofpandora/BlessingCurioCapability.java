@@ -1,11 +1,9 @@
 package com.blessingofpandora;
 
-import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.ItemStack;
@@ -53,12 +51,7 @@ public final class BlessingCurioCapability
         public Multimap<Holder<Attribute>, AttributeModifier> getAttributeModifiers(
                 SlotContext slotContext, ResourceLocation uuid)
         {
-            LivingEntity wearer = slotContext.entity();
-            if (wearer == null || BlessingOwners.isUsableBy(stack, wearer))
-            {
-                return BlessingAttributes.get(definition, slotContext, uuid, stack);
-            }
-            return HashMultimap.create();
+            return BlessingAttributes.get(definition, slotContext, uuid, stack);
         }
 
         @Override

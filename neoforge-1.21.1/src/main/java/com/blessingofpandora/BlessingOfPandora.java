@@ -6,6 +6,7 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.EnchantedBookItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
@@ -39,6 +40,8 @@ public class BlessingOfPandora
             DeferredRegister.create(NeoForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, MODID);
     public static final DeferredHolder<com.mojang.serialization.MapCodec<? extends net.neoforged.neoforge.common.loot.IGlobalLootModifier>, com.mojang.serialization.MapCodec<StartingGiftLootModifier>> STARTING_GIFT =
             LOOT_MODIFIERS.register("starting_gift", () -> StartingGiftLootModifier.CODEC);
+    public static final DeferredHolder<com.mojang.serialization.MapCodec<? extends net.neoforged.neoforge.common.loot.IGlobalLootModifier>, com.mojang.serialization.MapCodec<OrbLootModifier>> ORB_LOOT =
+            LOOT_MODIFIERS.register("orb_loot", () -> OrbLootModifier.CODEC);
 
     public static final DeferredRegister<MobEffect> MOB_EFFECTS =
             DeferredRegister.create(Registries.MOB_EFFECT, MODID);
@@ -71,6 +74,13 @@ public class BlessingOfPandora
     public static final DeferredHolder<Item, Item> REVERSAL_CONTROL =
             ITEMS.register("reversal_control",
                     () -> new ReversalControlItem(new Item.Properties().stacksTo(1)));
+    public static final DeferredHolder<Item, Item> CURSE_EATER_ORB =
+            ITEMS.register("curse_eater_orb", CurseEaterOrbItem::new);
+    public static final DeferredHolder<Item, Item> PANDORA_CORD =
+            ITEMS.register("pandora_cord", PandoraCordItem::new);
+    private static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, MODID);
+    public static final DeferredHolder<MenuType<?>, MenuType<PandoraCordMenu>> CORD_MENU =
+            MENUS.register("pandora_cord", () -> net.neoforged.neoforge.common.extensions.IMenuTypeExtension.create(PandoraCordMenu::new));
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB =
             CREATIVE_MODE_TABS.register("blessing_of_pandora", () -> CreativeModeTab.builder()
@@ -87,8 +97,7 @@ public class BlessingOfPandora
                             }
                         }
                         output.accept(new ItemStack(REVERSAL_CONTROL.get()));
-                        if (LoveOrbRegistration.isAvailable()) output.accept(LoveOrbRegistration.createStack());
-                        if (LoveOrbRegistration.isAvailable()) output.accept(LoveOrbRegistration.createEternalStack());
+                        output.accept(CURSE_EATER_ORB.get());
                         output.accept(EnchantedBookItem.createForEnchantment(
                                 new EnchantmentInstance(parameters.holders().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(PANDORA_CURSE), 1)));
                     })
@@ -104,33 +113,23 @@ public class BlessingOfPandora
         LOOT_MODIFIERS.register(modEventBus);
         MOB_EFFECTS.register(modEventBus);
         ATTRIBUTES.register(modEventBus);
-        LoveOrbRegistration.register(ITEMS);
         ITEMS.register(modEventBus);
+        MENUS.register(modEventBus);
         CREATIVE_MODE_TABS.register(modEventBus);
         modEventBus.addListener(BlessingOfPandora::commonSetup);
         modEventBus.addListener(BlessingNetwork::register);
-        modEventBus.addListener(com.blessingofpandora.compat.love.EternalLoveMobility::registerTickets);
         modEventBus.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, BlessingCurioCapability::register);
         modEventBus.addListener(BlessingOfPandora::modifyAttributes);
-        modEventBus.addListener((net.neoforged.fml.event.config.ModConfigEvent.Reloading event) ->
-                com.blessingofpandora.compat.love.LoveSharing.invalidateConfig());
     }
 
     private static void commonSetup(FMLCommonSetupEvent event)
     {
         BlessingCurio.registerAll();
-        event.enqueueWork(() -> {
-            com.blessingofpandora.compat.love.EternalLoveMobility.registerTicketValidation();
-            LoveOrbRegistration.initCompat();
-            if (LoveOrbRegistration.isAvailable())
-                com.blessingofpandora.compat.love.LoveSharing.register();
-        });
+        event.enqueueWork(PandoraCordEffects::register);
     }
 
     private static void modifyAttributes(EntityAttributeModificationEvent event)
     {
-        if (LoveOrbRegistration.isAvailable())
-            com.blessingofpandora.compat.love.LoveSharing.modifyAttributes(event);
         event.add(EntityType.PLAYER, CURSED_TO_BLESSED);
         for (EntityType<? extends LivingEntity> entityType : event.getTypes())
         {

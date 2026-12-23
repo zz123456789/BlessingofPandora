@@ -22,17 +22,15 @@ final class MovementSpeedLimitButton extends Button
             Component.translatable("options.on").withStyle(ChatFormatting.GREEN));
     private static final Component INACTIVE = Component.translatable("blessingofpandora.hud.speed_limit.status",
             Component.translatable("options.off").withStyle(ChatFormatting.RED));
-    private final HudButtonStyle style;
     private int statusWidth;
 
-    MovementSpeedLimitButton(HudButtonStyle style)
+    MovementSpeedLimitButton()
     {
         super(0, 0, 100, HudButtonStyle.HEIGHT, OFF, button -> {
             var player = Minecraft.getInstance().player;
             if (player != null)
                 BlessingNetwork.sendToServer(ReversalToggleC2SPacket.speedLimit(player.getUUID()));
         }, DEFAULT_NARRATION);
-        this.style = style;
         setTooltip(Tooltip.create(Component.translatable("blessingofpandora.hud.speed_limit.hint")));
     }
 
@@ -73,9 +71,9 @@ final class MovementSpeedLimitButton extends Button
         if (statusWidth > 0)
         {
             graphics.drawString(font, enabled ? ACTIVE : INACTIVE, statusLeft(), getY() + (getHeight() - 8) / 2,
-                    style == HudButtonStyle.LOVE ? 0xFFE7DADD : 0xFFCBD9E6);
+                    0xFFCBD9E6);
             label = enabled ? DISABLE : ENABLE;
         }
-        style.draw(graphics, font, getX(), getY(), getWidth(), label, active, isHoveredOrFocused());
+        HudButtonStyle.draw(graphics, font, getX(), getY(), getWidth(), label, active, isHoveredOrFocused());
     }
 }

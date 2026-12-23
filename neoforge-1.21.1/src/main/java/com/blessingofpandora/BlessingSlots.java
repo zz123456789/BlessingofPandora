@@ -28,37 +28,32 @@ public final class BlessingSlots
 
     private BlessingSlots() {}
 
-    static int[] newCounts() { return new int[TYPES.length]; }
-
-    private static int type(BlessingDefinitions definition)
+    /** One bit per usable blessing. The two distinct hand bonuses still stack. */
+    static int slotCount(int active, int index)
     {
-        return switch (definition) {
-            case FREEDOM -> 0;
-            case INFINITY -> 1;
-            case SPIRIT -> 2;
-            case FEARLESSNESS, LIBERATION -> 3;
-            case REQUIEM -> 4;
-            case STRENGTH -> -1;
+        return switch (index) {
+            case 0 -> (active >>> BlessingDefinitions.FREEDOM.ordinal()) & 1;
+            case 1 -> (active >>> BlessingDefinitions.INFINITY.ordinal()) & 1;
+            case 2 -> (active >>> BlessingDefinitions.SPIRIT.ordinal()) & 1;
+            case 3 -> Integer.bitCount(active & ((1 << BlessingDefinitions.FEARLESSNESS.ordinal())
+                    | (1 << BlessingDefinitions.LIBERATION.ordinal())));
+            case 4 -> ((active >>> BlessingDefinitions.REQUIEM.ordinal()) & 1) * 3;
+            default -> 0;
         };
     }
 
-    static void count(int[] counts, BlessingDefinitions definition)
-    {
-        int index = type(definition);
-        if (index >= 0) counts[index] += definition == BlessingDefinitions.REQUIEM ? 3 : 1;
-    }
-
     /** Called once after the full equipment scan, never inside an attribute/capability callback. */
-    static void apply(ICuriosItemHandler inventory, int[] counts)
+    static void apply(ICuriosItemHandler inventory, int active)
     {
         // NeoForge Curios updates at EntityTick.Post/NORMAL. This scan runs at LOWEST,
         // after both Curios and Pandora's PlayerTick.Post curse tokens. Replacement
         // curse capacity is already present, so apply the final counts immediately.
+        var handlers = inventory.getCurios();
         for (int i = 0; i < TYPES.length; i++)
         {
-            ICurioStacksHandler handler = inventory.getCurios().get(TYPES[i]);
+            ICurioStacksHandler handler = handlers.get(TYPES[i]);
             if (handler == null) continue;
-            setCount(handler, i, counts[i]);
+            setCount(handler, i, slotCount(active, i));
         }
     }
 
@@ -68,8 +63,12 @@ public final class BlessingSlots
         if (old != null && old.amount() == count
                 && old.operation() == AttributeModifier.Operation.ADD_VALUE)
         {
-            handler.getCachedModifiers().remove(old);
-            if (!handler.getPermanentModifiers().contains(old)) handler.addPermanentModifier(old);
+            // Curios 9 copies these sets on access. Permanent entries need no promotion.
+            if (!handler.getPermanentModifiers().contains(old))
+            {
+                handler.getCachedModifiers().remove(old);
+                handler.addPermanentModifier(old);
+            }
             return;
         }
         // No getStacks/update between removal and addition: consumers see only the final size.
@@ -97,13 +96,16 @@ public final class BlessingSlots
     /** Hand off only our 1.6.2 saved modifiers before Curios clears its deserialization cache. */
     private static void migrateCachedSlots(ICuriosItemHandler inventory)
     {
+        var handlers = inventory.getCurios();
         for (int i = 0; i < TYPES.length; i++)
         {
-            ICurioStacksHandler handler = inventory.getCurios().get(TYPES[i]);
-            if (handler == null || handler.getCachedModifiers().isEmpty()) continue;
+            ICurioStacksHandler handler = handlers.get(TYPES[i]);
+            if (handler == null) continue;
+            var cached = handler.getCachedModifiers();
+            if (cached.isEmpty()) continue;
             double migrated = 0;
             var legacy = new ArrayList<AttributeModifier>();
-            for (AttributeModifier modifier : new ArrayList<>(handler.getCachedModifiers()))
+            for (AttributeModifier modifier : cached)
             {
                 if (modifier.operation() != AttributeModifier.Operation.ADD_VALUE
                         || !isLegacyName(i, modifier.id().getPath())) continue;

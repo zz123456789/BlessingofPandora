@@ -32,48 +32,44 @@ public final class BlessingSlots
             UUID.fromString("b1e55b1e-1630-4000-8000-000000000005")
     };
 
-    private static final Map<Player, int[]> PENDING_REMOVALS = new WeakHashMap<>();
+    private static final Map<Player, Integer> PENDING_REMOVALS = new WeakHashMap<>();
 
     private BlessingSlots() {}
 
-    static int[] newCounts() { return new int[TYPES.length]; }
-
-    private static int type(BlessingDefinitions definition)
+    /** One bit per usable blessing. The two distinct hand bonuses still stack. */
+    static int slotCount(int active, int index)
     {
-        return switch (definition) {
-            case FREEDOM -> 0;
-            case INFINITY -> 1;
-            case SPIRIT -> 2;
-            case FEARLESSNESS, LIBERATION -> 3;
-            case REQUIEM -> 4;
-            case STRENGTH -> -1;
+        return switch (index) {
+            case 0 -> (active >>> BlessingDefinitions.FREEDOM.ordinal()) & 1;
+            case 1 -> (active >>> BlessingDefinitions.INFINITY.ordinal()) & 1;
+            case 2 -> (active >>> BlessingDefinitions.SPIRIT.ordinal()) & 1;
+            case 3 -> Integer.bitCount(active & ((1 << BlessingDefinitions.FEARLESSNESS.ordinal())
+                    | (1 << BlessingDefinitions.LIBERATION.ordinal())));
+            case 4 -> ((active >>> BlessingDefinitions.REQUIEM.ordinal()) & 1) * 3;
+            default -> 0;
         };
     }
 
-    static void count(int[] counts, BlessingDefinitions definition)
-    {
-        int index = type(definition);
-        if (index >= 0) counts[index] += definition == BlessingDefinitions.REQUIEM ? 3 : 1;
-    }
-
     /** Called once after the full equipment scan, never inside an attribute/capability callback. */
-    static void apply(ICuriosItemHandler inventory, int[] counts)
+    static void apply(ICuriosItemHandler inventory, int active)
     {
         // Original curse tokens apply replacement slots at PlayerTick END/NORMAL.
         // Retain existing capacity until then when reverting a blessing to a curse.
         boolean deferRemoval = inventory.getWearer() instanceof Player;
         boolean pending = false;
+        var handlers = inventory.getCurios();
         for (int i = 0; i < TYPES.length; i++)
         {
-            ICurioStacksHandler handler = inventory.getCurios().get(TYPES[i]);
+            ICurioStacksHandler handler = handlers.get(TYPES[i]);
             if (handler == null) continue;
             AttributeModifier old = handler.getModifiers().get(IDS[i]);
-            if (deferRemoval && old != null && old.getAmount() > counts[i]) pending = true;
-            else setCount(handler, i, counts[i]);
+            int count = slotCount(active, i);
+            if (deferRemoval && old != null && old.getAmount() > count) pending = true;
+            else setCount(handler, i, count, old);
         }
         if (inventory.getWearer() instanceof Player player)
         {
-            if (pending) PENDING_REMOVALS.put(player, counts);
+            if (pending) PENDING_REMOVALS.put(player, active);
             else PENDING_REMOVALS.remove(player);
         }
     }
@@ -82,13 +78,14 @@ public final class BlessingSlots
     public static void afterPlayerTick(TickEvent.PlayerTickEvent event)
     {
         if (event.phase != TickEvent.Phase.END || event.player.level().isClientSide) return;
-        int[] counts = PENDING_REMOVALS.remove(event.player);
-        if (counts == null || !event.player.isAlive()) return;
+        Integer active = PENDING_REMOVALS.remove(event.player);
+        if (active == null || !event.player.isAlive()) return;
         CuriosApi.getCuriosInventory(event.player).ifPresent(inventory -> {
+            var handlers = inventory.getCurios();
             for (int i = 0; i < TYPES.length; i++)
             {
-                ICurioStacksHandler handler = inventory.getCurios().get(TYPES[i]);
-                if (handler != null) setCount(handler, i, counts[i]);
+                ICurioStacksHandler handler = handlers.get(TYPES[i]);
+                if (handler != null) setCount(handler, i, slotCount(active, i), handler.getModifiers().get(IDS[i]));
             }
         });
     }
@@ -112,9 +109,8 @@ public final class BlessingSlots
         PENDING_REMOVALS.clear();
     }
 
-    private static void setCount(ICurioStacksHandler handler, int index, double count)
+    private static void setCount(ICurioStacksHandler handler, int index, double count, AttributeModifier old)
     {
-        AttributeModifier old = handler.getModifiers().get(IDS[index]);
         if (old != null && old.getAmount() == count
                 && old.getOperation() == AttributeModifier.Operation.ADDITION)
         {
@@ -148,13 +144,16 @@ public final class BlessingSlots
     /** Hand off only our 1.6.2 saved modifiers before Curios clears its deserialization cache. */
     private static void migrateCachedSlots(ICuriosItemHandler inventory)
     {
+        var handlers = inventory.getCurios();
         for (int i = 0; i < TYPES.length; i++)
         {
-            ICurioStacksHandler handler = inventory.getCurios().get(TYPES[i]);
-            if (handler == null || handler.getCachedModifiers().isEmpty()) continue;
+            ICurioStacksHandler handler = handlers.get(TYPES[i]);
+            if (handler == null) continue;
+            var cached = handler.getCachedModifiers();
+            if (cached.isEmpty()) continue;
             double migrated = 0;
             var legacy = new ArrayList<AttributeModifier>();
-            for (AttributeModifier modifier : new ArrayList<>(handler.getCachedModifiers()))
+            for (AttributeModifier modifier : cached)
             {
                 if (modifier.getOperation() != AttributeModifier.Operation.ADDITION
                         || !isLegacyName(i, modifier.getName())) continue;
@@ -164,7 +163,7 @@ public final class BlessingSlots
             if (migrated > 0)
             {
                 AttributeModifier current = handler.getModifiers().get(IDS[i]);
-                setCount(handler, i, Math.max(migrated, current == null ? 0 : current.getAmount()));
+                setCount(handler, i, Math.max(migrated, current == null ? 0 : current.getAmount()), current);
                 for (AttributeModifier modifier : legacy)
                 {
                     handler.getCachedModifiers().remove(modifier);

@@ -1,19 +1,17 @@
 package com.blessingofpandora;
 
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.util.Mth;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import top.theillusivec4.curios.api.CuriosApi;
-import top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler;
-import top.theillusivec4.curios.api.type.inventory.IDynamicStackHandler;
 
 import net.minecraft.resources.ResourceLocation;
 
@@ -40,40 +38,87 @@ public final class PandoraCurseHandler
         Player player = event.getEntity();
         int count = countPandoraCurseItems(player);
         applyMaxHealthModifier(player, count);
+        if (!LOADED_HEALTH.isEmpty()) finishHealthLoad(player);
+
+        // A cord can lose a health bead without changing the curse count. Check the
+        // final cap after equipment and login restoration, even on a modifier cache hit.
+        if (count > 0)
+        {
+            float cap = player.getMaxHealth();
+            if (player.getHealth() > cap && player.isAlive()) player.setHealth(cap);
+        }
+    }
+
+    private record LoadedHealth(float saved, float clamped) {}
+    private static final java.util.Map<Player, LoadedHealth> LOADED_HEALTH = new java.util.WeakHashMap<>();
+
+    // Curios has not applied transient cord attributes at vanilla's first setHealth.
+    // Do not access equipment, change effects or send packets during NBT loading.
+    public static void beforeHealthLoad(ServerPlayer player, float saved)
+    {
+        LOADED_HEALTH.remove(player);
+        float cap = player.getMaxHealth();
+        if (player.tickCount == 0 && Float.isFinite(saved) && saved > cap && cap > 0)
+            LOADED_HEALTH.put(player, new LoadedHealth(saved, cap));
+    }
+
+    private static void finishHealthLoad(Player player)
+    {
+        LoadedHealth pending = LOADED_HEALTH.remove(player);
+        if (pending == null || !player.isAlive() || player.getHealth() != pending.clamped()
+                || !BlessingOfPandoraConfig.cordEnabled()) return;
+        float restored = Math.min(pending.saved(), player.getMaxHealth());
+        if (restored <= pending.clamped()) return;
+        var bead = BuiltInRegistries.ITEM.getOptional(net.minecraft.resources.ResourceLocation.parse(
+                "curseofpandora:charm_of_health")).orElse(null);
+        if (bead != null && !EquippedPandora.find(player, item -> PandoraCordEffects.contains(item, bead)).isEmpty())
+            player.setHealth(restored);
     }
 
     private static int countPandoraCurseItems(Player player)
     {
-        int count = 0;
-        if (hasPandoraCurse(player.getMainHandItem(), player))
-        {
-            count++;
-        }
-        if (hasPandoraCurse(player.getOffhandItem(), player))
-        {
-            count++;
-        }
-        for (ItemStack stack : player.getArmorSlots())
-        {
-            if (hasPandoraCurse(stack, player))
-            {
-                count++;
-            }
-        }
-
-        int[] total = {count};
-        EquippedPandora.forEach(player, stack -> {
-            if (hasPandoraCurse(stack, player)) total[0]++;
-        });
-        return total[0];
+        var worn = new WornCurses(PandoraCurseEnchantment.resolve(player.registryAccess()));
+        worn.count(player.getMainHandItem());
+        worn.count(player.getOffhandItem());
+        for (ItemStack stack : player.getArmorSlots()) worn.count(stack);
+        EquippedPandora.forEach(player, worn::visit);
+        if (worn.limited) CordSelection.applyLimited(player, worn.selection);
+        return worn.total;
     }
 
-    private static boolean hasPandoraCurse(ItemStack stack, Player player)
+    private static final class WornCurses
     {
-        // Dynamic item providers remain authoritative on every tick, including
-        // providers whose result changes without changing equipment or NBT.
-        return !stack.isEmpty() && EnchantmentHelper.getItemEnchantmentLevel(
-                PandoraCurseEnchantment.resolve(player.registryAccess()), stack) > 0;
+        private final net.minecraft.core.Holder<Enchantment> curse;
+        private CordSelection selection;
+        private final boolean limited = BlessingOfPandoraConfig.maxSameOrbCount() > 0;
+        private int total;
+
+        private WornCurses(net.minecraft.core.Holder<Enchantment> curse) { this.curse = curse; }
+
+        private void count(ItemStack stack)
+        {
+            // Query dynamic item providers every tick, including unmodified stacks.
+            if (!stack.isEmpty() && EnchantmentHelper.getItemEnchantmentLevel(curse, stack) > 0) total++;
+        }
+
+        private void visit(ItemStack stack)
+        {
+            count(stack);
+            if (!PandoraCordContents.isCord(stack) || !BlessingOfPandoraConfig.cordEnabled()) return;
+            if (limited && selection == null) selection = new CordSelection();
+            for (ItemStack bead : PandoraCordContents.decoded(stack))
+            {
+                if (bead.getCount() != 1) continue;
+                // With no cap only a cursed bead can affect this scan. Keep the dynamic
+                // enchantment query but avoid resolving the item capability for every empty result.
+                if (!limited)
+                {
+                    if (EnchantmentHelper.getItemEnchantmentLevel(curse, bead) > 0
+                            && PandoraCordContents.accepts(bead)) total++;
+                }
+                else if (PandoraCordContents.accepts(bead) && selection.admit(bead)) count(bead);
+            }
+        }
     }
 
     /** Default Forge NBT semantics, without reparsing every enchantment ID into a ResourceLocation. */

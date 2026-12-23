@@ -42,34 +42,6 @@
     "file_type": null
   },
   {
-    "project": "touhou-little-maid",
-    "version": "1.5.3-neoforge+mc1.21.1",
-    "id": "Eq6AgRt6",
-    "hashes": {
-      "sha1": "f96507810deaa2ffd8c3bd86a79d6ccbd56ca32e",
-      "sha512": "147bc10f5cc7159ee16c4918795155b3e52cf6bab5e09f588ed3fec14f8b47bbc512948bb8fef30346a47feba2692b6dbe20781c6cc1dc1d2c6b9377a9649bbe"
-    },
-    "url": "https://cdn.modrinth.com/data/R0bDWFAW/versions/tXG1TkGx/touhoulittlemaid-1.5.3-neoforge%2Bmc1.21.1.jar",
-    "filename": "touhoulittlemaid-1.5.3-neoforge+mc1.21.1.jar",
-    "primary": true,
-    "size": 24408776,
-    "file_type": null
-  },
-  {
-    "project": "touhou-little-maid",
-    "version": "1.5.3-neoforge+mc1.21.1",
-    "id": "770URhk6",
-    "hashes": {
-      "sha1": "cc8a36d873b096fc804f608f6d4d6238a4a916db",
-      "sha512": "67d1cb3ee51dbee0f2e4301dc08a23e99909f7ee09b695fd32cdff7d8a514a673add2b72a72dd3c9097ac5821ffbbfd3e956168b3d82853be4e147bbab71a440"
-    },
-    "url": "https://cdn.modrinth.com/data/R0bDWFAW/versions/tXG1TkGx/touhou-little-maid-1.5.3-neoforge%2Bmc1.21.1-sources.jar",
-    "filename": "touhou-little-maid-1.5.3-neoforge+mc1.21.1-sources.jar",
-    "primary": false,
-    "size": 21625640,
-    "file_type": "sources-jar"
-  },
-  {
     "project": "curios",
     "version": "9.5.1+1.21.1",
     "id": "b2ffV495",

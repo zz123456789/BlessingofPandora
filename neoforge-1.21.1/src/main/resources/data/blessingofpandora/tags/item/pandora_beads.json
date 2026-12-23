@@ -1,0 +1,34 @@
+{
+  "replace": false,
+  "values": [
+    "curseofpandora:orb_of_stability",
+    "curseofpandora:orb_of_fire_rejection",
+    "curseofpandora:orb_of_explosion_rejection",
+    "curseofpandora:orb_of_magic_rejection",
+    "curseofpandora:orb_of_nature",
+    "curseofpandora:orb_of_projectile_rejection",
+    "curseofpandora:orb_of_master",
+    "curseofpandora:orb_of_executor",
+    "curseofpandora:orb_of_prosecutor",
+    "curseofpandora:orb_of_soulguard",
+    "curseofpandora:charm_of_health",
+    "curseofpandora:charm_of_damage",
+    "curseofpandora:charm_of_armor",
+    "curseofpandora:charm_of_speed",
+    "curseofpandora:charm_of_accuracy",
+    "curseofpandora:charm_of_archery",
+    "curseofpandora:charm_of_critical",
+    "curseofpandora:charm_of_explosion",
+    "curseofpandora:charm_of_magic",
+    "curseofpandora:charm_of_protection",
+    "blessingofpandora:curse_eater_orb",
+    {
+      "id": "curseofpandora:illusory_affection",
+      "required": false
+    },
+    {
+      "id": "curseofpandora:fading_dream",
+      "required": false
+    }
+  ]
+}

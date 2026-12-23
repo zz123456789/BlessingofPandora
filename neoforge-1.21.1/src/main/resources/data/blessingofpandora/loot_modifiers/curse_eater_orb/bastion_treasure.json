@@ -1,0 +1,9 @@
+{
+  "type": "blessingofpandora:orb_loot",
+  "conditions": [
+    { "condition": "neoforge:loot_table_id", "loot_table_id": "minecraft:chests/bastion_treasure" }
+  ],
+  "chance": 1,
+  "bonus": 0.2,
+  "table": "blessingofpandora:curse_eater_orb/bastion"
+}

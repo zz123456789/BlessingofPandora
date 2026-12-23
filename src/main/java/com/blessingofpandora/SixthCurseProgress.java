@@ -1,7 +1,6 @@
 package com.blessingofpandora;
 
 import net.minecraft.nbt.CompoundTag;
-import top.theillusivec4.curios.api.CuriosApi;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 
@@ -41,13 +40,6 @@ public final class SixthCurseProgress
         boolean existed = persisted.contains(PROGRESS);
         persisted.remove(PROGRESS);
         return existed;
-    }
-
-    static boolean resetIfInventoryReady(Player player)
-    {
-        if (get(player) == 0) return false;
-        var inventory = CuriosApi.getCuriosInventory(player).orElse(null);
-        return inventory != null && !inventory.getCurios().isEmpty() && reset(player);
     }
 
     static long getStored(CompoundTag persisted)

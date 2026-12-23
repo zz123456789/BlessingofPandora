@@ -20,7 +20,23 @@ public record ReversalSettings(
         double seventhBaseChancePercent,
         double seventhCurseBonusPercent)
 {
+    static final int MAX_ID_LENGTH = 256;
     private static volatile ReversalSettings serverSettings;
+
+    // Match the server's effective rule even for snapshots constructed without capture().
+    public ReversalSettings
+    {
+        firstMob = boundedId(firstMob, BlessingOfPandoraConfig.DEFAULT_FIRST_MOB);
+        thirdEffect = boundedId(thirdEffect, BlessingOfPandoraConfig.DEFAULT_THIRD_EFFECT);
+        fourthEffect = boundedId(fourthEffect, BlessingOfPandoraConfig.DEFAULT_FOURTH_EFFECT);
+        fourthMob = boundedId(fourthMob, BlessingOfPandoraConfig.DEFAULT_FOURTH_MOB);
+        fifthMob = boundedId(fifthMob, BlessingOfPandoraConfig.DEFAULT_FIFTH_MOB);
+    }
+
+    static String boundedId(String id, String fallback)
+    {
+        return id != null && id.length() <= MAX_ID_LENGTH ? id : fallback;
+    }
 
     public static ReversalSettings capture()
     {
@@ -55,16 +71,16 @@ public record ReversalSettings(
 
     public void encode(FriendlyByteBuf buffer)
     {
-        buffer.writeUtf(firstMob, 256);
+        buffer.writeUtf(firstMob, MAX_ID_LENGTH);
         buffer.writeDouble(firstBaseChancePercent);
         buffer.writeDouble(firstFailureBonusPercent);
         buffer.writeInt(secondStartY);
         buffer.writeInt(secondTargetY);
-        buffer.writeUtf(thirdEffect, 256);
+        buffer.writeUtf(thirdEffect, MAX_ID_LENGTH);
         buffer.writeDouble(fourthMaxHealth);
-        buffer.writeUtf(fourthEffect, 256);
-        buffer.writeUtf(fourthMob, 256);
-        buffer.writeUtf(fifthMob, 256);
+        buffer.writeUtf(fourthEffect, MAX_ID_LENGTH);
+        buffer.writeUtf(fourthMob, MAX_ID_LENGTH);
+        buffer.writeUtf(fifthMob, MAX_ID_LENGTH);
         buffer.writeDouble(fifthBaseChancePercent);
         buffer.writeDouble(fifthFailureBonusPercent);
         buffer.writeInt(sixthExperience);
@@ -75,16 +91,16 @@ public record ReversalSettings(
     public static ReversalSettings decode(FriendlyByteBuf buffer)
     {
         return new ReversalSettings(
-                buffer.readUtf(256),
+                buffer.readUtf(MAX_ID_LENGTH),
                 buffer.readDouble(),
                 buffer.readDouble(),
                 buffer.readInt(),
                 buffer.readInt(),
-                buffer.readUtf(256),
+                buffer.readUtf(MAX_ID_LENGTH),
                 buffer.readDouble(),
-                buffer.readUtf(256),
-                buffer.readUtf(256),
-                buffer.readUtf(256),
+                buffer.readUtf(MAX_ID_LENGTH),
+                buffer.readUtf(MAX_ID_LENGTH),
+                buffer.readUtf(MAX_ID_LENGTH),
                 buffer.readDouble(),
                 buffer.readDouble(),
                 buffer.readInt(),

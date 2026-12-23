@@ -14,6 +14,7 @@ public final class ClientReversalConnection
     public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event)
     {
         ReversalSettings.setServerSettings(null);
+        com.blessingofpandora.BlessingOfPandoraConfig.clearServerCordRules();
         boolean[] allowed = new boolean[com.blessingofpandora.BlessingDefinitions.values().length];
         java.util.Arrays.fill(allowed, true);
         ClientReversalPermission.setStates(allowed, 0, 0, 0, 0);

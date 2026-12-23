@@ -69,7 +69,7 @@ public abstract class ReversalHudScreenBase extends Screen
     {
         scrollOffset = 0;
         Layout layout = layout();
-        MovementSpeedLimitButton speedLimit = addRenderableWidget(new MovementSpeedLimitButton(HudButtonStyle.PANDORA));
+        MovementSpeedLimitButton speedLimit = addRenderableWidget(new MovementSpeedLimitButton());
         speedLimit.place(font, layout.panelX + layout.panelWidth - 10,
                 layout.panelY + layout.panelHeight - 22, Math.max(1, layout.panelWidth - 20), layout.buttonWidth);
     }
@@ -274,7 +274,7 @@ public abstract class ReversalHudScreenBase extends Screen
             graphics.drawCenteredString(font, row.status,
                     row.buttonX + row.buttonWidth / 2, buttonY - STATUS_HEIGHT, 0xFFCBD9E6);
         }
-        HudButtonStyle.PANDORA.draw(graphics, font, row.buttonX, buttonY, row.buttonWidth,
+        HudButtonStyle.draw(graphics, font, row.buttonX, buttonY, row.buttonWidth,
                 row.buttonLabel, row.buttonEnabled,
                 mouseY >= layout.contentTop && mouseY < layout.contentBottom
                         && row.containsButton(mouseX, mouseY));
